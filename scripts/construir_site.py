@@ -190,7 +190,7 @@ def construir_site(saida, edicao):
         titulo=escape(meta['titulo']), consulta=escape(meta['consulta']),
         autor=escape(creditos['ideia_e_concepcao']), qualificacao=escape(qualificacao),
         execucao=escape(creditos['pesquisa_organizacao_execucao']),
-        revisao=escape(creditos['revisao_e_validacao']),
+        revisao=escape(creditos['revisao_e_validacao'].removesuffix('.')),
         registros=resumo['registros'], mapeados=resumo['mapeados'],
         cidades=resumo['cidades_mapeadas'], paises=resumo['paises_mapeados'],
         nota_estimativas=nota_estimativas,
