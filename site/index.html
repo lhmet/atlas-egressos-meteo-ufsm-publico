@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$titulo</title>
+  <meta name="description" content="Explore no mapa os vínculos profissionais e acadêmicos de pessoas formadas em Meteorologia na UFSM.">
+  <meta name="theme-color" content="#f9faf7">
+  <link rel="preload" href="assets/epilogue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="atlas.css">
+  <script src="atlas.js" defer></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="cabecalho">
+    <div class="container barra-topo">
+      <a class="marca" href="./" aria-label="Atlas de trajetórias, página inicial">
+        <img src="assets/marcas.png" alt="Marcas de Meteorologia e da UFSM" width="709" height="488">
+        <span>Atlas de trajetórias</span>
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="#destinos">Destinos</a>
+        <a href="#metodologia">Metodologia</a>
+      </nav>
+      <a class="botao botao-secundario" href="atlas.pdf">Atlas em PDF</a>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="container abertura" aria-labelledby="titulo">
+      <div class="abertura-texto">
+        <h1 id="titulo">Da UFSM,<br>para o mundo.</h1>
+        <p class="introducao">Trajetórias profissionais e acadêmicas de pessoas formadas em Meteorologia na UFSM.</p>
+        <a class="botao botao-principal" href="#destinos">Explorar destinos</a>
+        <dl class="numeros">
+          <div><dt>Pessoas no mapa</dt><dd>$mapeados</dd></div>
+          <div><dt>Cidades</dt><dd>$cidades</dd></div>
+          <div><dt>Países</dt><dd>$paises</dd></div>
+        </dl>
+      </div>
+
+      <figure class="cartografia" id="mapa" tabindex="-1" aria-labelledby="titulo-mapa">
+        <div class="mapa-topo">
+          <h2 id="titulo-mapa">Mapa de trajetórias</h2>
+          <div class="vistas" id="vistas" role="group" aria-label="Recorte do mapa" hidden>
+            <button type="button" data-vista="mundo" aria-pressed="true">Mundo</button>
+            <button type="button" data-vista="brasil" aria-pressed="false">Brasil</button>
+            <button type="button" data-vista="sul" aria-pressed="false">Sul e Sudeste</button>
+          </div>
+        </div>
+        <div class="mapa-painel">
+          <div class="mapa-janela">
+            <img id="mapa-referencia" src="assets/mapa-referencia.webp" width="960" height="640"
+                 alt="Mapa de abertura do Atlas, com vínculos entre a UFSM e os destinos do levantamento. Os totais por destino estão no índice abaixo.">
+            <canvas id="cartograma" width="720" height="480" role="img"
+                    aria-label="Mapa-múndi dos vínculos identificados. Consulte o índice para selecionar um destino pelo teclado."
+                    hidden></canvas>
+          </div>
+          <div class="mapa-ferramentas" id="mapa-interativo" hidden>
+            <span id="projecao">Projeção ortográfica</span>
+            <button id="hemisferio" type="button" aria-pressed="false" hidden>Outro hemisfério</button>
+          </div>
+        </div>
+        <figcaption class="mapa-base">
+          <p id="foco-mapa" aria-live="polite"><strong>Santa Maria, RS</strong><span>Campus Camobi</span></p>
+          <ul class="legenda" aria-label="Legenda do mapa">
+            <li><span class="simbolo simbolo-origem" aria-hidden="true"></span>Origem</li>
+            <li><span class="simbolo simbolo-brasil" aria-hidden="true"></span>Brasil</li>
+            <li><span class="simbolo simbolo-exterior" aria-hidden="true"></span>Exterior</li>
+            <li id="legenda-estimativa" hidden><span class="simbolo simbolo-estimativa" aria-hidden="true"></span>Estimativa</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="container secao indice-secao" id="destinos" aria-labelledby="titulo-destinos">
+      <div class="indice-topo">
+        <div>
+          <h2 id="titulo-destinos">Onde estão os vínculos?</h2>
+          <p>Pessoas agrupadas pelo destino do vínculo.</p>
+        </div>
+        <div class="filtros" id="filtros" hidden>
+          <label for="busca">Buscar cidade, UF ou país</label>
+          <input type="search" id="busca" placeholder="Santa Maria" autocomplete="off">
+          <label class="visualmente-oculto" for="recorte">Filtrar por região</label>
+          <select id="recorte">
+            <option value="">Todos os destinos</option>
+            <option value="brasil">Brasil</option>
+            <option value="exterior">Exterior</option>
+          </select>
+        </div>
+      </div>
+      <p class="resultado" id="resultado" aria-live="polite">$destinos destinos, em ordem de número de pessoas.</p>
+      <ul class="indice" id="lista-destinos">
+        $indice
+      </ul>
+      <button class="botao botao-secundario" id="mostrar-destinos" type="button"
+              aria-controls="lista-destinos" aria-expanded="false" hidden>Todos os destinos</button>
+    </section>
+
+    <section class="metodo-fundo" id="metodologia" aria-labelledby="titulo-metodo">
+      <div class="container secao metodo">
+        <div class="metodo-intro">
+          <h2 id="titulo-metodo">Como ler o Atlas.</h2>
+          <p><strong>$registros registros.</strong> Levantamento inicial em $consulta.</p>
+        </div>
+        <div class="metodo-itens">
+          <details>
+            <summary>O que representa um vínculo georreferenciado</summary>
+            <p>O destino indica o vínculo profissional ou acadêmico mais recente. A verificação prioriza fontes institucionais, atos oficiais e pesquisa científica, complementados por perfis, currículos públicos e confirmações.</p>
+          </details>
+          <details>
+            <summary>Coordenadas e estimativas</summary>
+            <p>Na falta da cidade, usa-se o centro geométrico da UF ou do país. A contagem de cidades considera destinos com cidade identificada. Nesta edição, $estimativas. O globo usa projeção ortográfica e os recortes usam projeção cilíndrica.</p>
+          </details>
+          <details>
+            <summary>Rotas e critérios de inclusão</summary>
+            <p>Rotas conceituais ligam o campus Camobi aos destinos. Os círculos mostram os totais. Santa Maria integra o núcleo de origem. A seleção exige <code>mapeado=True</code> e um destino aplicável com coordenadas. <code>NA</code> indica dado faltante.</p>
+          </details>
+          <details>
+            <summary>Fontes e cartografia</summary>
+            <p>Listagem inicial da Coordenação de Meteorologia da UFSM, impressa em 12/11/2026. Cartografia de <a href="https://www.naturalearthdata.com/">Natural Earth</a> e <a href="https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html">malhas do IBGE</a>. Coordenadas adicionais usam <a href="https://open-meteo.com/en/docs/geocoding-api">GeoNames via Open-Meteo</a>, sob <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="container secao creditos" id="creditos" aria-labelledby="titulo-creditos">
+      <h2 id="titulo-creditos">Ideia, concepção e coordenação.</h2>
+      <div class="credito-notas">
+        <div>
+          <p class="autor">$autor</p>
+          <p>$qualificacao</p>
+        </div>
+        <div><p>$execucao</p></div>
+        <div><p>$revisao</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container rodape-grade">
+      <div>
+        <a class="marca" href="./">
+          <img src="assets/marcas.png" alt="" width="709" height="488" loading="lazy">
+          <span>Atlas de trajetórias</span>
+        </a>
+        <p>Curso de Graduação em Meteorologia<br>Universidade Federal de Santa Maria</p>
+      </div>
+      <div>
+        <h2>Arquivos da edição</h2>
+        <a href="atlas.pdf">Atlas público em PDF</a>
+        <a href="mapa.pdf">Mapa em PDF</a>
+        <a href="mapa.png">Mapa em PNG</a>
+      </div>
+      <div>
+        <h2>Projeto e contato</h2>
+        <a href="https://github.com/lhmet/atlas-egressos-meteo-ufsm-publico">Repositório no GitHub</a>
+        <span>LHMET (lhmet [at] ufsm.br)</span>
+        <span>Coordenação (meteorologia [at] ufsm.br)</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
