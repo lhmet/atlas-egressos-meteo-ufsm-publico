@@ -35,9 +35,9 @@ function iniciarMapa({ globo, mapas, destinos }) {
   const expandir = document.getElementById("mostrar-destinos");
   const itens = [...document.querySelectorAll("#lista-destinos > li")];
 
-  const tokens = getComputedStyle(document.documentElement);
+  const tokens = getComputedStyle(quadro);
   const cores = Object.fromEntries([
-    "fundo", "oceano", "terra", "terra-brasil", "grade", "limite", "municipio",
+    "fundo", "oceano", "terra", "terra-brasil", "grade", "limite",
     "brasil", "exterior", "origem",
   ].map((nome) => [nome, tokens.getPropertyValue("--mapa-" + nome).trim()]));
   const rotulos = {
@@ -118,8 +118,8 @@ function iniciarMapa({ globo, mapas, destinos }) {
     for (const [tipo, linha] of mapa.contornos) {
       ctx.beginPath();
       trilha(linha);
-      ctx.strokeStyle = tipo === "municipio" ? cores.municipio : cores.limite;
-      ctx.lineWidth = (tipo === "municipio" ? 0.7 : 0.6) / zoom;
+      ctx.strokeStyle = tipo === "municipio" ? cores.origem : cores.limite;
+      ctx.lineWidth = (tipo === "municipio" ? 0.85 : 0.6) / zoom;
       ctx.stroke();
     }
 

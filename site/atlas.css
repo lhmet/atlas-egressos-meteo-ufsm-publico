@@ -27,13 +27,9 @@
   --mapa-terra-brasil: #1a484c;
   --mapa-grade: #234452;
   --mapa-limite: #41626e;
-  --mapa-municipio: #85aba7;
   --mapa-texto: #f2f8f4;
   --mapa-secundario: #b6cfcf;
   --mapa-regra: #36515c;
-  --mapa-brasil: #62dfc1;
-  --mapa-exterior: #c9bbf9;
-  --mapa-origem: #ffd293;
   --espaco-secao: clamp(64px, 8vw, 120px);
 }
 

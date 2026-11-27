@@ -11,10 +11,10 @@ from string import Template
 from PIL import Image
 
 from gerar_atlas import (
-    ATLAS_PUBLICO, CENTRO_GLOBO, MAPA, METADADOS, ROOT, destinos_mapa,
+    ATLAS_PUBLICO, CENTRO_GLOBO, LILAS, MAPA, METADADOS, OURO, ROOT, VERDE, destinos_mapa,
     ler_geografia, no_brasil, nome_local, textos_metodologia_publica,
 )
-from preparar_atlas import CADASTRO, COORDENADAS, preparar
+from preparar_atlas import CADASTRO, COORDENADAS, chave_destino, preparar
 
 LARGURA, ALTURA = 720, 480
 LIMITES = {
@@ -50,6 +50,8 @@ def no_recorte(destino, regiao):
 
 def construir_mapa(paises, estados, municipios, destinos, origem, regiao):
     projetar = partial(projecao_regional, limites=LIMITES[regiao])
+    selecionados = [d for d in destinos if no_recorte(d, regiao)]
+    chaves = {chave_destino(d) for d in selecionados}
     areas = []
     contornos = []
     for props, poligonos in paises:
@@ -60,7 +62,11 @@ def construir_mapa(paises, estados, municipios, destinos, origem, regiao):
                 areas.append([tipo, aneis_projetados])
 
     for camada, tipo in [(estados, 'estado'), (municipios, 'municipio')]:
-        for _, poligonos in camada:
+        for props, poligonos in camada:
+            if tipo == 'municipio':
+                local = dict(cidade=props['NM_MUN'], uf=props['SIGLA_UF'], pais='Brasil')
+                if chave_destino(local) not in chaves:
+                    continue
             for aneis in poligonos:
                 for anel in aneis:
                     linha = [ponto(*projetar(*coord)) for coord in anel]
@@ -71,7 +77,7 @@ def construir_mapa(paises, estados, municipios, destinos, origem, regiao):
         'areas': areas,
         'contornos': contornos,
         'pontos': [[d['indice'], *ponto(*projetar(*d['coord']))]
-                   for d in destinos if no_recorte(d, regiao)],
+                   for d in selecionados],
         'origem': ponto(*projetar(*origem)),
     }
 
@@ -156,6 +162,7 @@ def construir_site(saida, edicao):
     html = Template((fonte_site / 'index.html').read_text(encoding='utf-8')).substitute(
         titulo=escape(meta['titulo']), consulta=escape(meta['consulta']), versao=versao,
         autor=escape(creditos['ideia_e_concepcao']), qualificacao=escape(creditos['qualificacao']),
+        cor_brasil=VERDE, cor_exterior=LILAS, cor_origem=OURO,
         execucao=escape(creditos['pesquisa_organizacao_execucao']),
         revisao=escape(creditos['revisao_e_validacao']),
         registros=resumo['registros'], mapeados=resumo['mapeados'],
