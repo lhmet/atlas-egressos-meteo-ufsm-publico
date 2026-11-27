@@ -653,10 +653,11 @@ def renderizar(pasta, camada, resumo, registros):
     mapa.save()
 
     for pdf in edicoes:
+        edicao_publica = pdf is publico
         regional(pdf, meta, destinos, geo)
         regional(pdf, meta, destinos, geo, sul=True)
-        metodologia(pdf, meta, resumo, registros, destinos)
-        creditos(pdf, meta, edicao_publica=pdf is publico)
+        metodologia(pdf, meta, resumo, None if edicao_publica else registros, destinos)
+        creditos(pdf, meta, edicao_publica=edicao_publica)
     publico.save()
     if atlas is not None:
         fontes, por_link = fontes_edicao(meta, registros)
