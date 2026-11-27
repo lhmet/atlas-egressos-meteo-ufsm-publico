@@ -1,0 +1,23 @@
+name: Gerar Atlas público
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gerar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils fonts-dejavu-core
+      - run: python -m pip install -r requirements.txt
+      - run: python scripts/gerar_atlas.py --somente-publico
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-publico
+          path: gerados/
+          if-no-files-found: error

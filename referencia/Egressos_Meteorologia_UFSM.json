@@ -1,0 +1,14 @@
+{
+  "titulo": "Atlas de trajetórias de pessoas formadas em Meteorologia na UFSM",
+  "consulta": "16/11/2026",
+  "origem": {
+    "latitude": -29.71305,
+    "longitude": -53.72972
+  },
+  "creditos": {
+    "ideia_e_concepcao": "Jônatan Dupont Tatsch",
+    "qualificacao": "Professor Doutor do Curso de Graduação em Meteorologia da Universidade Federal de Santa Maria (UFSM).",
+    "pesquisa_organizacao_execucao": "Pesquisa em fontes públicas, organização dos dados e elaboração dos mapas.",
+    "revisao_e_validacao": "Jônatan Dupont Tatsch conferiu e validou parte dos registros."
+  }
+}
