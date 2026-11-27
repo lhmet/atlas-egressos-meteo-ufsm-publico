@@ -37,7 +37,7 @@ function iniciarMapa({ globo, mapas, destinos }) {
 
   const tokens = getComputedStyle(quadro);
   const cores = Object.fromEntries([
-    "fundo", "oceano", "terra", "terra-brasil", "grade", "limite",
+    "fundo", "oceano", "terra", "terra-brasil", "grade", "limite", "terra-regional", "limite-estadual",
     "brasil", "exterior", "origem",
   ].map((nome) => [nome, tokens.getPropertyValue("--mapa-" + nome).trim()]));
   const rotulos = {
@@ -105,21 +105,21 @@ function iniciarMapa({ globo, mapas, destinos }) {
     ctx.scale(zoom, zoom);
     ctx.translate(-centroX, -centroY);
 
-    for (const [tipo, aneis] of mapa.areas) {
+    for (const aneis of mapa.estados) {
       ctx.beginPath();
       for (const anel of aneis) trilha(anel, true);
-      ctx.fillStyle = tipo === "brasil" ? cores["terra-brasil"] : cores.terra;
-      ctx.strokeStyle = cores.limite;
-      ctx.lineWidth = 0.5 / zoom;
+      ctx.fillStyle = cores["terra-regional"];
+      ctx.strokeStyle = cores["limite-estadual"];
+      ctx.lineWidth = 0.68 / zoom;
       ctx.fill("evenodd");
       ctx.stroke();
     }
 
-    for (const [tipo, linha] of mapa.contornos) {
+    for (const aneis of mapa.municipios) {
       ctx.beginPath();
-      trilha(linha);
-      ctx.strokeStyle = tipo === "municipio" ? cores.origem : cores.limite;
-      ctx.lineWidth = (tipo === "municipio" ? 0.85 : 0.6) / zoom;
+      for (const anel of aneis) trilha(anel, true);
+      ctx.strokeStyle = cores.origem;
+      ctx.lineWidth = 0.85 / zoom;
       ctx.stroke();
     }
 

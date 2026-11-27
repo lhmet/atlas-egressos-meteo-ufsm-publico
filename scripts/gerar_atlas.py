@@ -31,6 +31,7 @@ LARGURA, ALTURA = 1440, 960
 FUNDO, PAINEL, TERRA = '#081221', '#0e2032', '#142e3d'
 LINHA, TEXTO, SUAVE = '#325064', '#eff7fa', '#9bb4c5'
 VERDE, LILAS, OURO = '#50e1d1', '#b69dff', '#e6bd7d'
+LIMITE_ESTADUAL = '#385b6b'
 METADADOS = ROOT / 'referencia' / 'Egressos_Meteorologia_UFSM.json'
 MARCAS = ROOT / 'referencia' / 'marcas' / 'meteorologia_ufsm.png'
 MAPA = 'Mapa_Egressos_Meteorologia_UFSM'
@@ -41,6 +42,11 @@ CAMPOS = (
     'pais', 'status_texto', 'data_evidencia', 'mapeado', 'nota', 'url', 'conferido',
 )
 CENTRO_GLOBO = (-32, 10)
+LIMITES_REGIONAIS = {
+    'brasil': (-75.4, -34.5, -33.6, 6.7),
+    'sul': (-56.9, -33.8, -41.0, -19.1),
+}
+UFS_SUL_SUDESTE = {'PR', 'RS', 'SC', 'SP', 'RJ', 'ES', 'MG'}
 SITUACOES = (
     ('Histórico ou pendente', 'Históricos / pendentes', OURO),
     ('Localização não resolvida', 'Localização pendente', SUAVE),
@@ -350,23 +356,37 @@ def rotular_pontos(pdf, visiveis, origem, marcas):
             texto(pdf, d['indice'], cx - 7, cy + 4, 10, VERDE, 'Mono')
 
 
-def regional(pdf, meta, destinos, geografia, sul=False):
+def destinos_regionais(destinos, regiao):
+    oeste, sul, leste, norte = LIMITES_REGIONAIS[regiao]
+    return [d for d in destinos if no_brasil(d)
+            and (regiao != 'sul' or d['uf'].upper() in UFS_SUL_SUDESTE)
+            and oeste <= d['coord'][0] <= leste and sul <= d['coord'][1] <= norte]
+
+
+def malhas_regionais(estados, municipios, destinos):
+    for _, poligonos in estados:
+        for aneis in poligonos:
+            yield 'estado', aneis
+
+    chaves = {chave_destino(d) for d in destinos}
+    for props, poligonos in municipios:
+        local = dict(cidade=props['NM_MUN'], uf=props['SIGLA_UF'], pais='Brasil')
+        if chave_destino(local) in chaves:
+            for aneis in poligonos:
+                yield 'municipio', aneis
+
+
+def regional(pdf, meta, destinos, estados, municipios, sul=False):
     if sul:
         secao, titulo = '02 / APROXIMAÇÃO', 'Onde as trajetórias se encontram.'
         subtitulo = 'Ampliação do Sul e Sudeste. Os identificadores ligam os pontos ao índice de destinos.'
-        limites = (-56.9, -33.8, -41.0, -19.1)
-        area = {'PR', 'RS', 'SC', 'SP', 'RJ', 'ES', 'MG'}
     else:
         secao, titulo = '01 / CARTOGRAFIA DA REDE', 'Um país de conexões.'
         subtitulo = 'Os círculos agregam pessoas por cidade. As curvas individuais representam vínculos com a origem.'
-        limites = (-75.4, -34.5, -33.6, 6.7)
-        area = None
-    selecionados = [d for d in destinos if no_brasil(d)
-                    and (area is None or d['uf'].upper() in area)
-                    and limites[0] <= d['coord'][0] <= limites[2]
-                    and limites[1] <= d['coord'][1] <= limites[3]]
-    projetar = partial(projecao_regional, limites=limites)
-    chaves = {chave_destino(d) for d in selecionados}
+    regiao = 'sul' if sul else 'brasil'
+    selecionados = destinos_regionais(destinos, regiao)
+    projetar = partial(projecao_regional, limites=LIMITES_REGIONAIS[regiao])
+    malhas = list(malhas_regionais(estados, municipios, selecionados))
     for inicio in range(0, max(1, len(selecionados)), 26):
         cabecalho(pdf, secao, titulo, subtitulo)
         caixa(pdf, 50, 193, 841, 660, PAINEL, raio=16)
@@ -374,19 +394,11 @@ def regional(pdf, meta, destinos, geografia, sul=False):
         clip = pdf.beginPath()
         clip.roundRect(50, ALTURA - 853, 841, 660, 16)
         pdf.clipPath(clip, stroke=0, fill=0)
-        mundo, estados, municipios = geografia
-        for props, poligonos in mundo:
-            if props['iso_a2'] != 'BR':
-                for aneis in poligonos:
-                    poligono(pdf, aneis, projetar, '#263e50', '#102634', 0.6)
-        for _, poligonos in estados:
-            for aneis in poligonos:
-                poligono(pdf, aneis, projetar, '#385b6b', TERRA, 0.68)
-        for props, poligonos in municipios:
-            d = dict(cidade=props['NM_MUN'], uf=props['SIGLA_UF'], pais='Brasil')
-            if chave_destino(d) in chaves:
-                for aneis in poligonos:
-                    poligono(pdf, aneis, projetar, OURO, None, 0.85)
+        for tipo, aneis in malhas:
+            if tipo == 'estado':
+                poligono(pdf, aneis, projetar, LIMITE_ESTADUAL, TERRA, 0.68)
+            else:
+                poligono(pdf, aneis, projetar, OURO, None, 0.85)
         origem = projetar(meta['origem']['longitude'], meta['origem']['latitude'])
         visiveis = pontos_e_rotas(pdf, selecionados, projetar, origem)
         marcas = marcas_origem(pdf, origem, 37)
@@ -624,8 +636,8 @@ def exportar_png(pasta, duas_paginas):
 
 def renderizar(pasta, camada, resumo, registros):
     meta = json.loads(METADADOS.read_text(encoding='utf-8'))
-    geo = [list(ler_geografia(nome)) for nome in
-           ('natural_earth_paises', 'ibge_ufs_2022', 'ibge_municipios_2022')]
+    mundo, estados, municipios = (list(ler_geografia(nome)) for nome in
+                                  ('natural_earth_paises', 'ibge_ufs_2022', 'ibge_municipios_2022'))
     destinos = destinos_mapa(camada)
     duas_paginas = any(
         not projecao_globo(*d['coord'], centro=CENTRO_GLOBO, x=0, y=0, raio=1)[2]
@@ -647,15 +659,15 @@ def renderizar(pasta, camada, resumo, registros):
     publico = novo_pdf(ATLAS_PUBLICO, meta['titulo'] + ' · Edição pública')
     edicoes = (atlas, publico) if atlas is not None else (publico,)
     for pdf in (mapa, *edicoes):
-        globo(pdf, meta, resumo, destinos, geo[0])
+        globo(pdf, meta, resumo, destinos, mundo)
         if duas_paginas:
-            globo(pdf, meta, resumo, destinos, geo[0], centro=(148, -10), abertura=False)
+            globo(pdf, meta, resumo, destinos, mundo, centro=(148, -10), abertura=False)
     mapa.save()
 
     for pdf in edicoes:
         edicao_publica = pdf is publico
-        regional(pdf, meta, destinos, geo)
-        regional(pdf, meta, destinos, geo, sul=True)
+        regional(pdf, meta, destinos, estados, municipios)
+        regional(pdf, meta, destinos, estados, municipios, sul=True)
         metodologia(pdf, meta, resumo, None if edicao_publica else registros, destinos)
         creditos(pdf, meta, edicao_publica=edicao_publica)
     publico.save()

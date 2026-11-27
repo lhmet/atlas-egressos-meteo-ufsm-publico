@@ -11,17 +11,13 @@ from string import Template
 from PIL import Image
 
 from gerar_atlas import (
-    ATLAS_PUBLICO, CENTRO_GLOBO, LILAS, MAPA, METADADOS, OURO, ROOT, VERDE, destinos_mapa,
-    ler_geografia, no_brasil, nome_local, textos_metodologia_publica,
+    ATLAS_PUBLICO, CENTRO_GLOBO, LILAS, LIMITE_ESTADUAL, LIMITES_REGIONAIS, MAPA,
+    METADADOS, OURO, ROOT, TERRA, VERDE, destinos_mapa, destinos_regionais,
+    ler_geografia, malhas_regionais, no_brasil, nome_local, textos_metodologia_publica,
 )
-from preparar_atlas import CADASTRO, COORDENADAS, chave_destino, preparar
+from preparar_atlas import CADASTRO, COORDENADAS, preparar
 
 LARGURA, ALTURA = 720, 480
-LIMITES = {
-    'brasil': (-75.4, -34.5, -33.6, 6.7),
-    'sul': (-56.9, -33.8, -41.0, -19.1),
-}
-UF_SUL_SUDESTE = {'PR', 'RS', 'SC', 'SP', 'RJ', 'ES', 'MG'}
 
 
 def ponto(x, y):
@@ -41,41 +37,18 @@ def cruza_quadro(linha):
     return min(xs) <= LARGURA and max(xs) >= 0 and min(ys) <= ALTURA and max(ys) >= 0
 
 
-def no_recorte(destino, regiao):
-    oeste, sul, leste, norte = LIMITES[regiao]
-    lon, lat = destino['coord']
-    return (no_brasil(destino) and oeste <= lon <= leste and sul <= lat <= norte
-            and (regiao == 'brasil' or destino['uf'].upper() in UF_SUL_SUDESTE))
-
-
-def construir_mapa(paises, estados, municipios, destinos, origem, regiao):
-    projetar = partial(projecao_regional, limites=LIMITES[regiao])
-    selecionados = [d for d in destinos if no_recorte(d, regiao)]
-    chaves = {chave_destino(d) for d in selecionados}
-    areas = []
-    contornos = []
-    for props, poligonos in paises:
-        tipo = 'brasil' if props['iso_a2'] == 'BR' else 'terra'
-        for aneis in poligonos:
-            aneis_projetados = [[ponto(*projetar(*coord)) for coord in anel] for anel in aneis]
-            if aneis_projetados and cruza_quadro(aneis_projetados[0]):
-                areas.append([tipo, aneis_projetados])
-
-    for camada, tipo in [(estados, 'estado'), (municipios, 'municipio')]:
-        for props, poligonos in camada:
-            if tipo == 'municipio':
-                local = dict(cidade=props['NM_MUN'], uf=props['SIGLA_UF'], pais='Brasil')
-                if chave_destino(local) not in chaves:
-                    continue
-            for aneis in poligonos:
-                for anel in aneis:
-                    linha = [ponto(*projetar(*coord)) for coord in anel]
-                    if linha and cruza_quadro(linha):
-                        contornos.append([tipo, linha])
+def construir_mapa(estados, municipios, destinos, origem, regiao):
+    projetar = partial(projecao_regional, limites=LIMITES_REGIONAIS[regiao])
+    selecionados = destinos_regionais(destinos, regiao)
+    malhas = {'estado': [], 'municipio': []}
+    for tipo, aneis in malhas_regionais(estados, municipios, selecionados):
+        projetados = [[ponto(*projetar(*coord)) for coord in anel] for anel in aneis]
+        if projetados and projetados[0] and cruza_quadro(projetados[0]):
+            malhas[tipo].append(projetados)
 
     return {
-        'areas': areas,
-        'contornos': contornos,
+        'estados': malhas['estado'],
+        'municipios': malhas['municipio'],
         'pontos': [[d['indice'], *ponto(*projetar(*d['coord']))]
                    for d in selecionados],
         'origem': ponto(*projetar(*origem)),
@@ -111,8 +84,8 @@ def construir_site(saida, edicao):
     )
     origem = [meta['origem']['longitude'], meta['origem']['latitude']]
     mapas = {
-        regiao: construir_mapa(paises, estados, municipios, destinos, origem, regiao)
-        for regiao in LIMITES
+        regiao: construir_mapa(estados, municipios, destinos, origem, regiao)
+        for regiao in LIMITES_REGIONAIS
     }
     agregados = {
         d['indice']: {
@@ -163,6 +136,7 @@ def construir_site(saida, edicao):
         titulo=escape(meta['titulo']), consulta=escape(meta['consulta']), versao=versao,
         autor=escape(creditos['ideia_e_concepcao']), qualificacao=escape(creditos['qualificacao']),
         cor_brasil=VERDE, cor_exterior=LILAS, cor_origem=OURO,
+        cor_terra_regional=TERRA, cor_limite_estadual=LIMITE_ESTADUAL,
         execucao=escape(creditos['pesquisa_organizacao_execucao']),
         revisao=escape(creditos['revisao_e_validacao']),
         registros=resumo['registros'], mapeados=resumo['mapeados'],
