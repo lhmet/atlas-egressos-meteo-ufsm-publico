@@ -179,9 +179,11 @@ def construir_site(saida, edicao):
     )
     maior = max((d['pessoas'] for d in destinos), default=1)
     estimativas = resumo['localizacoes_estimadas']
-    resumo_estimativas = (
-        '1 localização estimada' if estimativas == 1 else f'{estimativas} localizações estimadas'
-    )
+    nota_estimativas = ''
+    if estimativas == 1:
+        nota_estimativas = ' Nesta edição, uma localização foi estimada.'
+    elif estimativas > 1:
+        nota_estimativas = f' Nesta edição, {estimativas} localizações foram estimadas.'
     html = Template((fonte_site / 'index.html').read_text(encoding='utf-8')).substitute(
         titulo=escape(meta['titulo']), consulta=escape(meta['consulta']),
         autor=escape(meta['creditos']['ideia_e_concepcao']),
@@ -190,7 +192,7 @@ def construir_site(saida, edicao):
         revisao=escape(meta['creditos']['revisao_e_validacao']),
         registros=resumo['registros'], mapeados=resumo['mapeados'],
         cidades=resumo['cidades_mapeadas'], paises=resumo['paises_mapeados'],
-        estimativas=resumo_estimativas,
+        nota_estimativas=nota_estimativas,
         destinos=len(destinos),
         indice='\n'.join(linha_indice(d, maior) for d in destinos),
     )
