@@ -28,11 +28,8 @@ Sugestões de correção podem ser encaminhadas ao LHMET (`lhmet [at] ufsm.br`),
 
 O site e o PDF usam os mesmos totais, créditos e textos de metodologia. [Metadados da edição](referencia/Egressos_Meteorologia_UFSM.json)
 
-O GitHub Actions atualiza o site e os arquivos para download a cada nova edição pública. A prévia local é gerada depois dos PDFs e do PNG.
+O GitHub Actions atualiza o site e os arquivos para download a cada nova edição pública. A geração do site usa os PDFs e o PNG da edição.
 
 ```bash
 .venv/bin/python scripts/construir_site.py
-.venv/bin/python -m http.server 8763 --bind 127.0.0.1 --directory gerados/site
 ```
-
-[Prévia local](http://127.0.0.1:8763)
