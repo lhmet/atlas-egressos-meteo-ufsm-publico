@@ -108,8 +108,10 @@ def preparar(cadastro, tabela, *, somente_publico=False):
     campos = CAMPOS_PUBLICOS if somente_publico else (*CAMPOS_PUBLICOS, "nome", "conferido")
     for linha in ler_csv(cadastro, campos, ";"):
         ident = valor_informado(linha["id"])
-        if not ident or ident in ids or (not somente_publico and not valor_informado(linha["nome"])):
-            erros.append(f"ID ausente ou duplicado ou nome ausente: {ident!r}")
+        if not ident or ident in ids:
+            erros.append(f"ID ausente ou duplicado: {ident!r}")
+        if not somente_publico and not valor_informado(linha["nome"]):
+            erros.append(f"ID {ident}: nome ausente")
         ids.add(ident)
         mapeado = linha["mapeado"].strip().casefold()
         conferido = valor_informado(linha.get("conferido", "")).casefold()
