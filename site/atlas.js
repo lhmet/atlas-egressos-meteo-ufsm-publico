@@ -62,6 +62,9 @@ function iniciarMapa({ globo, mapas, destinos }) {
   const destinosOrdenados = Object.entries(destinos).sort(
     ([idA, a], [idB, b]) => b.pessoas - a.pessoas || idA.localeCompare(idB),
   );
+  const haDestinosNoOutroHemisferio = destinosOrdenados.some(
+    ([, destino]) => d3.geoDistance(globo.centro, destino.coord) > Math.PI / 2,
+  );
   const marca = new Image();
   marca.addEventListener("load", agendarDesenho);
   marca.src = "assets/marcas.png";
@@ -413,7 +416,7 @@ function iniciarMapa({ globo, mapas, destinos }) {
     for (const botao of vistas) {
       botao.setAttribute("aria-pressed", String(botao.dataset.vista === (vista === "oposto" ? "mundo" : vista)));
     }
-    hemisferio.hidden = !vistaGlobal();
+    hemisferio.hidden = !vistaGlobal() || !haDestinosNoOutroHemisferio;
     hemisferio.setAttribute("aria-pressed", String(vista === "oposto"));
     hemisferio.textContent = vista === "oposto" ? "Voltar ao Atlântico" : "Outro hemisfério";
     instrucoes.textContent = vistaGlobal() ? "Arraste o globo para girar." : "Arraste para deslocar o mapa.";
