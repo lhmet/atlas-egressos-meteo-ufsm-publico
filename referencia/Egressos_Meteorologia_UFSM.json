@@ -7,8 +7,34 @@
   },
   "creditos": {
     "ideia_e_concepcao": "Jônatan Dupont Tatsch",
-    "qualificacao": "Professor Doutor do Curso de Graduação em Meteorologia da Universidade Federal de Santa Maria (UFSM).",
+    "qualificacao": "Prof. Dr. do Curso de Graduação em Meteorologia da Universidade Federal de Santa Maria (UFSM).",
     "pesquisa_organizacao_execucao": "Pesquisa em fontes públicas, organização dos dados e elaboração dos mapas.",
-    "revisao_e_validacao": "Jônatan Dupont Tatsch conferiu e validou parte dos registros."
+    "revisao_e_validacao": "Jônatan Dupont Tatsch conferiu e validou parte dos registros, com apoio da professora Débora Roberti e do professor Ernani de Lima Nascimento."
+  },
+  "metodologia_publica": {
+    "destinos": {
+      "titulo": "O que os destinos representam",
+      "texto": "Para cada pessoa no mapa, o destino indica o local do vínculo profissional ou acadêmico mais recente identificado no levantamento."
+    },
+    "rotas": {
+      "titulo": "Linhas, círculos e origem",
+      "texto": "As linhas ligam simbolicamente o campus Camobi da UFSM aos locais dos vínculos. Círculos maiores indicam mais pessoas com vínculo naquele destino. Os vínculos de Santa Maria aparecem junto à origem."
+    },
+    "conferencia": {
+      "titulo": "Como as informações são conferidas",
+      "texto": "A conferência é contínua e prioriza páginas institucionais, atos oficiais e publicações científicas. Perfis, currículos públicos e confirmações durante a revisão complementam essas fontes."
+    },
+    "projecoes": {
+      "titulo": "Projeções cartográficas",
+      "texto": "O globo usa projeção ortográfica. Os recortes regionais usam projeção cilíndrica."
+    },
+    "estimativas": {
+      "titulo": "Como são estimadas as posições",
+      "texto": "Quando a cidade é desconhecida, o ponto marca o centro geométrico do estado informado. Se só houver informação do país, usa-se o centro geométrico do país. O total de cidades considera os destinos cuja cidade foi identificada."
+    },
+    "fontes": {
+      "titulo": "Fontes e cartografia",
+      "texto": "O levantamento partiu da lista fornecida pela Coordenação do Curso de Graduação em Meteorologia da UFSM, impressa em 12/11/2026."
+    }
   }
 }

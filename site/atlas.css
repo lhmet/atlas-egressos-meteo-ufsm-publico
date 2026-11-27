@@ -1,9 +1,3 @@
-/* Hallmark · shape: Catalogue cartográfico · genre: editorial · theme: Ink (deal 1/3, seed atlas-cartogr-fico-acad-3407·30ae9723·2026-11-27·r0) · job: try · draw: 887e67
- * hero: Ledge · nav: masthead · footer: index columns · imagery: cartografia do Atlas · signature: globo ligado ao índice de destinos · ink: paper
- * axes: light/grotesk-sans/chromatic-teal · posture: restrained · brand: mapas e marcas da edição pública · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H5 E4 S5 R5 V4 · weakest: E; mais contraste nos campos e recortes do mapa com alvos maiores. */
-/* Hallmark · dismissed F4 · Mundo, Brasil e Sul e Sudeste são controles do mapa sem preenchimento. */
-/* Hallmark · dismissed 58 · A ficha de créditos da edição requer autoria, qualificação, pesquisa e revisão. */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -27,9 +21,9 @@
   --color-accent: #086757;
   --color-focus: #096558;
   --color-accent-soft: #ccebe0;
-  --mapa-fundo: #0a1d26;
-  --mapa-oceano: #102b36;
-  --mapa-terra: #183744;
+  --mapa-fundo: #081525;
+  --mapa-oceano: #0e2032;
+  --mapa-terra: #142e3d;
   --mapa-terra-brasil: #1a484c;
   --mapa-grade: #234452;
   --mapa-limite: #41626e;
@@ -142,9 +136,10 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   padding-top: 20px;
   border-top: 1px solid var(--color-rule);
 }
-.numeros div { display: flex; flex-direction: column-reverse; gap: var(--space-xs); }
+.numeros div { display: flex; flex-direction: column; gap: var(--space-xs); }
 .numeros dt { color: var(--color-muted); font-size: .81rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .numeros dd {
+  order: -1;
   margin: 0;
   letter-spacing: -.035em;
   font-size: clamp(1.85rem, 3.3vw, 3.15rem);
@@ -152,6 +147,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   font-weight: 700;
   line-height: 1;
 }
+.cobertura { font-size: .42em; letter-spacing: 0; color: var(--color-muted); white-space: nowrap; }
 
 .cartografia {
   min-width: 0;
@@ -204,27 +200,27 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   height: 100%;
   object-fit: contain;
 }
+.mapa-janela canvas { cursor: grab; touch-action: none; }
+.mapa-janela canvas.arrastando { cursor: grabbing; }
 .mapa-ferramentas {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  position: absolute;
-  inset: auto 12px 8px;
-  pointer-events: none;
-  gap: var(--space-2xs);
+  gap: var(--space-xs);
+  padding: 0 var(--space-sm) var(--space-sm);
 }
-.mapa-ferramentas span {
-  background: var(--mapa-fundo);
+.mapa-ferramentas p {
   color: var(--mapa-secundario);
-  padding: var(--space-2xs) var(--space-xs);
-  border-radius: 4px;
-  font-size: .71rem;
+  font-size: .76rem;
 }
+.mapa-controles { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
 .mapa-ferramentas button {
   background: var(--mapa-fundo);
   border-color: var(--mapa-regra);
-  pointer-events: auto;
 }
+.mapa-controles button[title] { min-width: 44px; font-size: 1.2rem; }
+.mapa-controles button:disabled { cursor: default; }
 .mapa-base { min-height: 78px; border-top: 1px solid var(--mapa-regra); }
 .mapa-base p { display: flex; flex-direction: column; font-size: .78rem; }
 .mapa-base p span { color: var(--mapa-secundario); }
@@ -259,6 +255,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .indice-topo p, .metodo-intro p { margin-top: var(--space-md); }
 .filtros { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs) var(--space-xs); }
 .filtros label { grid-column: 1 / -1; font-size: .82rem; font-weight: 650; }
+.dica-busca { grid-column: 1 / -1; font-size: .82rem; color: var(--color-muted); }
 .filtros input, .filtros select {
   min-height: 46px;
   min-width: 0;
@@ -355,8 +352,6 @@ details a { white-space: nowrap; }
   .mapa-base { align-items: start; flex-direction: column; padding-block: var(--space-sm); }
   .legenda { justify-content: start; }
   .mapa-janela:has(canvas:not([hidden])) { aspect-ratio: 5 / 4; }
-  .mapa-ferramentas { position: static; padding: 0 var(--space-xs) var(--space-xs); }
-  .mapa-ferramentas span, .mapa-ferramentas button { font-size: .66rem; }
   .filtros { grid-template-columns: minmax(0, 1fr); }
   .indice { grid-template-columns: minmax(0, 1fr); }
   .rodape-grade { grid-template-columns: minmax(0, 1fr); }

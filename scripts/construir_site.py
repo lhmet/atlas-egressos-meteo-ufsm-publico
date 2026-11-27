@@ -3,6 +3,7 @@ import argparse
 import json
 import shutil
 from functools import partial
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 from string import Template
@@ -11,12 +12,11 @@ from PIL import Image
 
 from gerar_atlas import (
     ATLAS_PUBLICO, CENTRO_GLOBO, MAPA, METADADOS, ROOT, destinos_mapa,
-    ler_geografia, no_brasil, nome_local, projecao_globo,
+    ler_geografia, no_brasil, nome_local, textos_metodologia_publica,
 )
 from preparar_atlas import CADASTRO, COORDENADAS, preparar
 
 LARGURA, ALTURA = 720, 480
-CIRCULO = (360, 239, 218)
 LIMITES = {
     'brasil': (-75.4, -34.5, -33.6, 6.7),
     'sul': (-56.9, -33.8, -41.0, -19.1),
@@ -28,28 +28,12 @@ def ponto(x, y):
     return [round(x, 1), round(y, 1)]
 
 
-def linhas_visiveis(anel, projetar):
-    partes = []
-    atual = []
-    for lon, lat in anel:
-        x, y, visivel = projetar(lon, lat)
-        if visivel:
-            atual.append(ponto(x, y))
-        else:
-            if len(atual) > 1:
-                partes.append(atual)
-            atual = []
-    if len(atual) > 1:
-        partes.append(atual)
-    return partes
-
-
 def projecao_regional(lon, lat, *, limites):
     oeste, sul, leste, norte = limites
     escala = min((LARGURA - 46) / (leste - oeste), (ALTURA - 38) / (norte - sul))
     x = LARGURA / 2 + (lon - (leste + oeste) / 2) * escala
     y = ALTURA / 2 - (lat - (norte + sul) / 2) * escala
-    return x, y, True
+    return x, y
 
 
 def cruza_quadro(linha):
@@ -65,59 +49,30 @@ def no_recorte(destino, regiao):
 
 
 def construir_mapa(paises, estados, municipios, destinos, origem, regiao):
-    globo = regiao not in LIMITES
-    grade = []
-    if globo:
-        centro = CENTRO_GLOBO if regiao == 'mundo' else (148, -10)
-        projetar = partial(projecao_globo, centro=centro, x=CIRCULO[0], y=CIRCULO[1], raio=CIRCULO[2])
-        for lat in range(-60, 61, 20):
-            grade.extend(linhas_visiveis(((lon, lat) for lon in range(-180, 181, 2)), projetar))
-        for lon in range(-180, 180, 20):
-            grade.extend(linhas_visiveis(((lon, lat) for lat in range(-90, 91, 2)), projetar))
-    else:
-        projetar = partial(projecao_regional, limites=LIMITES[regiao])
-        destinos = [d for d in destinos if no_recorte(d, regiao)]
-
+    projetar = partial(projecao_regional, limites=LIMITES[regiao])
     areas = []
     contornos = []
-    # Os anéis inteiros recebem preenchimento. Na borda do hemisfério,
-    # só os trechos visíveis da costa são traçados.
     for props, poligonos in paises:
         tipo = 'brasil' if props['iso_a2'] == 'BR' else 'terra'
         for aneis in poligonos:
-            inteiros = []
-            for anel in aneis:
-                for parte in linhas_visiveis(anel, projetar):
-                    if parte[0] == parte[-1] and len(parte) > 3:
-                        if globo or cruza_quadro(parte):
-                            inteiros.append(parte)
-                    elif globo:
-                        contornos.append(['costa', parte])
-            if inteiros:
-                areas.append([tipo, inteiros])
+            aneis_projetados = [[ponto(*projetar(*coord)) for coord in anel] for anel in aneis]
+            if aneis_projetados and cruza_quadro(aneis_projetados[0]):
+                areas.append([tipo, aneis_projetados])
 
-    if not globo:
-        for camada, tipo in [(estados, 'estado'), (municipios, 'municipio')]:
-            for _, poligonos in camada:
-                for aneis in poligonos:
-                    for anel in aneis:
-                        linha = linhas_visiveis(anel, projetar)
-                        if linha and cruza_quadro(linha[0]):
-                            contornos.append([tipo, linha[0]])
+    for camada, tipo in [(estados, 'estado'), (municipios, 'municipio')]:
+        for _, poligonos in camada:
+            for aneis in poligonos:
+                for anel in aneis:
+                    linha = [ponto(*projetar(*coord)) for coord in anel]
+                    if linha and cruza_quadro(linha):
+                        contornos.append([tipo, linha])
 
-    pontos = []
-    for d in destinos:
-        x, y, visivel = projetar(*d['coord'])
-        if visivel:
-            pontos.append([d['indice'], *ponto(x, y)])
-    x, y, visivel = projetar(origem['longitude'], origem['latitude'])
     return {
-        'globo': CIRCULO if globo else None,
-        'grade': grade,
         'areas': areas,
         'contornos': contornos,
-        'pontos': pontos,
-        'origem': ponto(x, y) if visivel else None,
+        'pontos': [[d['indice'], *ponto(*projetar(*d['coord']))]
+                   for d in destinos if no_recorte(d, regiao)],
+        'origem': ponto(*projetar(*origem)),
     }
 
 
@@ -148,14 +103,15 @@ def construir_site(saida, edicao):
         list(ler_geografia(nome))
         for nome in ('natural_earth_paises', 'ibge_ufs_2022', 'ibge_municipios_2022')
     )
+    origem = [meta['origem']['longitude'], meta['origem']['latitude']]
     mapas = {
-        regiao: construir_mapa(paises, estados, municipios, destinos, meta['origem'], regiao)
-        for regiao in ('mundo', 'oposto', *LIMITES)
+        regiao: construir_mapa(paises, estados, municipios, destinos, origem, regiao)
+        for regiao in LIMITES
     }
     agregados = {
         d['indice']: {
             'nome': nome_local(d), 'pais': d['pais'], 'pessoas': d['pessoas'],
-            'brasil': no_brasil(d), 'estimativa': bool(d.get('precisao')),
+            'coord': d['coord'], 'brasil': no_brasil(d), 'estimativa': bool(d.get('precisao')),
         }
         for d in destinos
     }
@@ -166,36 +122,47 @@ def construir_site(saida, edicao):
     for nome in ('base.css', 'tokens.css', 'atlas.css', 'atlas.js'):
         shutil.copyfile(fonte_site / nome, saida / nome)
     shutil.copyfile(ROOT / 'referencia/marcas/meteorologia_ufsm.png', saida / 'assets/marcas.png')
-    shutil.copyfile(edicao / f'{ATLAS_PUBLICO}.pdf', saida / 'atlas.pdf')
+    atlas_publico = saida / 'atlas.pdf'
+    shutil.copyfile(edicao / f'{ATLAS_PUBLICO}.pdf', atlas_publico)
+    versao = sha256(atlas_publico.read_bytes()).hexdigest()[:12]
     shutil.copyfile(edicao / f'{MAPA}.pdf', saida / 'mapa.pdf')
     shutil.copyfile(edicao / f'{MAPA}.png', saida / 'mapa.png')
     with Image.open(edicao / f'{MAPA}.png') as imagem:
         imagem.thumbnail((960, 640))
         imagem.save(saida / 'assets/mapa-referencia.webp', quality=83)
 
-    dados = {'mapas': mapas, 'destinos': agregados}
-    (saida / 'assets/mapas.json').write_text(
+    globo = {
+        'centro': CENTRO_GLOBO,
+        'origem': origem,
+        'paises': [
+            {
+                'type': 'MultiPolygon',
+                'coordinates': poligonos,
+                'brasil': props['iso_a2'] == 'BR',
+            }
+            for props, poligonos in paises if poligonos
+        ],
+    }
+    dados = {'globo': globo, 'mapas': mapas, 'destinos': agregados}
+    (saida / 'assets/cartografia.json').write_text(
         json.dumps(dados, ensure_ascii=False, separators=(',', ':')), encoding='utf-8',
     )
     maior = max((d['pessoas'] for d in destinos), default=1)
-    estimativas = resumo['localizacoes_estimadas']
-    nota_estimativas = ''
-    if estimativas == 1:
-        nota_estimativas = ' Nesta edição, uma localização foi estimada.'
-    elif estimativas > 1:
-        nota_estimativas = f' Nesta edição, {estimativas} localizações foram estimadas.'
+    textos = {}
+    for chave, (titulo, texto) in textos_metodologia_publica(meta, resumo).items():
+        textos[f'titulo_{chave}'] = escape(titulo)
+        textos[f'texto_{chave}'] = escape(texto)
     creditos = meta['creditos']
-    qualificacao = creditos['qualificacao'].replace('Professor Doutor ', 'Prof. Dr. ', 1)
     html = Template((fonte_site / 'index.html').read_text(encoding='utf-8')).substitute(
-        titulo=escape(meta['titulo']), consulta=escape(meta['consulta']),
-        autor=escape(creditos['ideia_e_concepcao']), qualificacao=escape(qualificacao),
+        titulo=escape(meta['titulo']), consulta=escape(meta['consulta']), versao=versao,
+        autor=escape(creditos['ideia_e_concepcao']), qualificacao=escape(creditos['qualificacao']),
         execucao=escape(creditos['pesquisa_organizacao_execucao']),
-        revisao=escape(creditos['revisao_e_validacao'].removesuffix('.')),
+        revisao=escape(creditos['revisao_e_validacao']),
         registros=resumo['registros'], mapeados=resumo['mapeados'],
         cidades=resumo['cidades_mapeadas'], paises=resumo['paises_mapeados'],
-        nota_estimativas=nota_estimativas,
         destinos=len(destinos),
         indice='\n'.join(linha_indice(d, maior) for d in destinos),
+        **textos,
     )
     (saida / 'index.html').write_text(html, encoding='utf-8')
     print(f'Site gerado em {saida}. {resumo["mapeados"]} pessoas em {len(destinos)} destinos.')

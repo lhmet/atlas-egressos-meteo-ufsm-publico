@@ -412,6 +412,19 @@ def regional(pdf, meta, destinos, geografia, sul=False):
         rodape(pdf, meta)
 
 
+def textos_metodologia_publica(meta, resumo):
+    secoes = {chave: (secao['titulo'], secao['texto'])
+              for chave, secao in meta['metodologia_publica'].items()}
+    total = resumo['localizacoes_estimadas']
+    titulo, texto = secoes['estimativas']
+    if total == 1:
+        texto += ' Nesta edição, uma localização foi estimada.'
+    elif total > 1:
+        texto += f' Nesta edição, {total} localizações foram estimadas.'
+    secoes['estimativas'] = titulo, texto
+    return secoes
+
+
 def metodologia(pdf, meta, resumo, registros, destinos):
     cabecalho(pdf, '03 / LEITURA RESPONSÁVEL', 'Como ler o Atlas.',
               f"{resumo['registros']} registros no cadastro. Levantamento público inicial em {meta['consulta']}.")
@@ -421,14 +434,16 @@ def metodologia(pdf, meta, resumo, registros, destinos):
             (resumo['registros'], 'No cadastro', TEXTO),
             (resumo['cidades_mapeadas'], 'Cidades', SUAVE),
             (resumo['paises_mapeados'], 'Países', LILAS),
-            (resumo['localizacoes_estimadas'], 'Estimativas', OURO),
         ]
+        if resumo['localizacoes_estimadas']:
+            indicadores.append((resumo['localizacoes_estimadas'], 'Estimativas', OURO))
     else:
         situacoes = Counter(r['status_texto'].strip() for r in registros)
         indicadores.extend((situacoes[chave], rotulo, cor) for chave, rotulo, cor in SITUACOES)
+    largura_card = (1320 - 15 * (len(indicadores) - 1)) / len(indicadores)
     for i, (numero, rotulo, cor) in enumerate(indicadores):
-        x = 60 + i * 267
-        caixa(pdf, x, 205, 252, 130, raio=12)
+        x = 60 + i * (largura_card + 15)
+        caixa(pdf, x, 205, largura_card, 130, raio=12)
         texto(pdf, numero, x + 18, 270, 42, cor, 'Bold')
         texto(pdf, rotulo.upper(), x + 18, 304, 11, cor, 'Mono')
 
@@ -456,11 +471,7 @@ def metodologia(pdf, meta, resumo, registros, destinos):
          'ou não aplicáveis e registros in memoriam são distinguidos pela situação no cadastro.'),
     ]
     if registros is None:
-        secoes[-2] = ('Inclusão no mapa',
-                      'A seleção exige mapeado=True e um destino aplicável com coordenadas.')
-        secoes[-1] = ('Escopo e limites',
-                      'NA indica um dado faltante ou não obtido. A edição pública apresenta '
-                      'os vínculos em contagens por destino.')
+        secoes = textos_metodologia_publica(meta, resumo).values()
     for i, (titulo, corpo) in enumerate(secoes):
         x = 60 + (i % 2) * 687
         y = 396 + (i // 2) * 130

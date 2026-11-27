@@ -24,6 +24,8 @@ Sugestões e correções podem ser encaminhadas ao LHMET pelo endereço `lhmet [
 
 ## Site do Atlas
 
+Os créditos e os textos de metodologia do site e do PDF são definidos em [metadados da edição](referencia/Egressos_Meteorologia_UFSM.json).
+
 O GitHub Actions gera e publica o site na branch `main` usando o retrato público do cadastro. A página recebe a cartografia e os totais por destino da mesma edição do PDF. Para conferir localmente depois de gerar os PDFs e o PNG:
 
 ```bash
