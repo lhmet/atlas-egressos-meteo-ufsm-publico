@@ -1,10 +1,10 @@
 # Atlas de trajetórias de pessoas formadas em Meteorologia na UFSM
 
-O Atlas apresenta a distribuição geográfica de vínculos profissionais e acadêmicos de pessoas formadas em Meteorologia na UFSM. Esta edição pode ser reproduzida a partir do retrato público do cadastro em `dados/Egressos_Meteorologia_UFSM.csv`.
+O Atlas apresenta a distribuição geográfica dos vínculos profissionais e acadêmicos identificados para pessoas formadas em Meteorologia na UFSM. O levantamento partiu da lista fornecida pela Coordenação do Curso de Graduação em Meteorologia da UFSM. A conferência das informações é contínua.
 
-A planilha privada é a fonte de edição. A exportação pública contém um ID pseudônimo, o indicador de inclusão e cidade, UF e país dos destinos exibidos no mapa. Os IDs públicos são gerados com uma chave privada e não correspondem aos IDs da planilha. A combinação de destinos raros com informações externas pode permitir inferências sobre pessoas.
+O mapa interativo permite girar o globo, ampliar os recortes e localizar destinos por cidade, sigla da UF ou país. [Atlas no GitHub Pages](https://lhmet.github.io/atlas-egressos-meteo-ufsm-publico/)
 
-[Atlas no GitHub Pages](https://lhmet.github.io/atlas-egressos-meteo-ufsm-publico/).
+A planilha privada é a fonte de edição. A geração local usa o retrato público em `dados/Egressos_Meteorologia_UFSM.csv`, que contém IDs pseudonimizados, campos de localização e o indicador de inclusão no mapa. A combinação de destinos raros com informações externas pode permitir inferências sobre pessoas.
 
 ## Geração local
 
@@ -18,19 +18,21 @@ python3 -m venv .venv
 
 O diretório `gerados/` recebe o Atlas público em PDF e o mapa em PDF e PNG. Cada execução deriva os totais do CSV. Com cidade desconhecida, a localização é estimada pelo centro do estado ou, na ausência de UF, pelo centro do país.
 
-A cartografia utiliza [Natural Earth](https://www.naturalearthdata.com/) e as [malhas territoriais do IBGE](https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html). Coordenadas adicionais podem vir de [GeoNames via Open-Meteo](https://open-meteo.com/en/docs/geocoding-api), sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+O globo usa a cartografia do Natural Earth. Os recortes de Brasil e de Sul e Sudeste usam as mesmas malhas do IBGE no site e no PDF. Os limites dos municípios com vínculos aparecem em dourado. [Natural Earth](https://www.naturalearthdata.com/) · [Malhas territoriais do IBGE](https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html)
 
-Sugestões e correções podem ser encaminhadas ao LHMET pelo endereço `lhmet [at] ufsm.br`.
+As coordenadas adicionais são consultadas no GeoNames via Open-Meteo, sob a licença CC BY 4.0. [GeoNames via Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+Sugestões de correção podem ser encaminhadas ao LHMET (`lhmet [at] ufsm.br`), à Coordenação do Curso (`meteorologia [at] ufsm.br`) ou por uma issue. [Issues do repositório](https://github.com/lhmet/atlas-egressos-meteo-ufsm-publico/issues)
 
 ## Site do Atlas
 
-Os créditos e os textos de metodologia do site e do PDF são definidos em [metadados da edição](referencia/Egressos_Meteorologia_UFSM.json).
+O site e o PDF usam os mesmos totais, créditos e textos de metodologia. [Metadados da edição](referencia/Egressos_Meteorologia_UFSM.json)
 
-O GitHub Actions gera e publica o site na branch `main` usando o retrato público do cadastro. A página recebe a cartografia e os totais por destino da mesma edição do PDF. Para conferir localmente depois de gerar os PDFs e o PNG:
+O GitHub Actions atualiza o site e os arquivos para download a cada nova edição pública. A prévia local é gerada depois dos PDFs e do PNG.
 
 ```bash
 .venv/bin/python scripts/construir_site.py
 .venv/bin/python -m http.server 8763 --bind 127.0.0.1 --directory gerados/site
 ```
 
-A prévia fica em [http://127.0.0.1:8763](http://127.0.0.1:8763). A geração leva apenas as páginas, as bases cartográficas agregadas e os arquivos públicos para o diretório publicado.
+[Prévia local](http://127.0.0.1:8763)
