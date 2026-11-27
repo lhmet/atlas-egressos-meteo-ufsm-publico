@@ -184,12 +184,13 @@ def construir_site(saida, edicao):
         nota_estimativas = ' Nesta edição, uma localização foi estimada.'
     elif estimativas > 1:
         nota_estimativas = f' Nesta edição, {estimativas} localizações foram estimadas.'
+    creditos = meta['creditos']
+    qualificacao = creditos['qualificacao'].replace('Professor Doutor ', 'Prof. Dr. ', 1)
     html = Template((fonte_site / 'index.html').read_text(encoding='utf-8')).substitute(
         titulo=escape(meta['titulo']), consulta=escape(meta['consulta']),
-        autor=escape(meta['creditos']['ideia_e_concepcao']),
-        qualificacao=escape(meta['creditos']['qualificacao']),
-        execucao=escape(meta['creditos']['pesquisa_organizacao_execucao']),
-        revisao=escape(meta['creditos']['revisao_e_validacao']),
+        autor=escape(creditos['ideia_e_concepcao']), qualificacao=escape(qualificacao),
+        execucao=escape(creditos['pesquisa_organizacao_execucao']),
+        revisao=escape(creditos['revisao_e_validacao']),
         registros=resumo['registros'], mapeados=resumo['mapeados'],
         cidades=resumo['cidades_mapeadas'], paises=resumo['paises_mapeados'],
         nota_estimativas=nota_estimativas,
