@@ -252,32 +252,40 @@ function iniciarMapa({ globo, mapas, destinos }) {
       && y >= topo + margem && y <= base - margem;
   }
 
-  function desenharMarca(origem) {
-    if (!noQuadro(origem) || !marca.naturalWidth) return;
-    const [x, y] = origem;
-    const [esquerda, topo, direita, base] = quadroVisivel;
-    const raio = limitar(22 / pixelsPorUnidade, 27, 47);
-    const lado = x - raio * 2 - 22 > esquerda ? -1 : 1;
-    const bx = limitar(x + lado * (raio + 19), esquerda + raio + 5, direita - raio - 5);
-    const by = limitar(y + 16, topo + raio + 5, base - raio - 5);
+  function posicionarMarca(origem) {
+    if (!noQuadro(origem) || !marca.naturalWidth) return null;
+    const [esquerda, , direita, base] = quadroVisivel;
+    const margem = 12 / pixelsPorUnidade;
+    const recuo = 8 / pixelsPorUnidade;
+    const larguraCaixa = Math.min(canvas.clientWidth * 0.43, 168) / pixelsPorUnidade;
+    const lado = origem[0] - esquerda >= larguraCaixa + margem + recuo ? -1 : 1;
+    const larguraImagem = larguraCaixa - 2 * recuo;
+    const alturaImagem = larguraImagem * marca.naturalHeight / marca.naturalWidth;
+    const alturaCaixa = alturaImagem + 2 * recuo;
+    const x = lado < 0 ? esquerda + margem : direita - larguraCaixa - margem;
+    const y = base - alturaCaixa - margem;
+    return { lado, x, y, larguraCaixa, alturaCaixa, recuo, larguraImagem, alturaImagem };
+  }
+
+  function desenharMarca(origem, caixa) {
+    const { lado, x, y, larguraCaixa, alturaCaixa, recuo, larguraImagem, alturaImagem } = caixa;
+    const borda = lado < 0 ? x + larguraCaixa : x;
 
     ctx.strokeStyle = cores.origem;
     ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(bx, by);
+    ctx.moveTo(...origem);
+    ctx.lineTo(borda, y + alturaCaixa / 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(bx, by, raio, 0, 2 * Math.PI);
+    ctx.roundRect(x, y, larguraCaixa, alturaCaixa, recuo);
     ctx.fillStyle = "#f9faf7";
     ctx.fill();
     ctx.stroke();
-    const larguraMarca = raio * 1.58;
-    const alturaMarca = larguraMarca * marca.naturalHeight / marca.naturalWidth;
-    ctx.drawImage(marca, bx - larguraMarca / 2, by - alturaMarca / 2, larguraMarca, alturaMarca);
+    ctx.drawImage(marca, x + recuo, y + recuo, larguraImagem, alturaImagem);
   }
 
-  function desenharRotulos({ pontos, origem }) {
+  function desenharRotulos({ pontos, origem }, caixaMarca) {
     if (canvas.clientWidth < 610 || zoom !== 1) return;
     const colunas = [-1, 1];
     ctx.font = "600 12px Epilogue, sans-serif";
@@ -293,9 +301,10 @@ function iniciarMapa({ globo, mapas, destinos }) {
           && (!origem || Math.hypot(x - origem[0], y - origem[1]) > 12);
       }).slice(0, 4).sort((a, b) => a[2] - b[2]);
       let anterior = 30;
+      const baseRotulos = caixaMarca?.lado === lado ? caixaMarca.y - 14 : altura - 28;
       for (const [i, [id, x, y]] of linhas.entries()) {
         const d = destinos[id];
-        const ultimoY = altura - 28 - (linhas.length - 1 - i) * 22;
+        const ultimoY = baseRotulos - (linhas.length - 1 - i) * 22;
         const linhaY = limitar(y, anterior + 22, ultimoY);
         anterior = linhaY;
         ctx.strokeStyle = d.brasil ? cores.brasil : cores.exterior;
@@ -340,9 +349,10 @@ function iniciarMapa({ globo, mapas, destinos }) {
     }
     desenharRotas(cena);
     ctx.restore();
-    if (cena.circulo) desenharRotulos(cena);
+    const caixaMarca = posicionarMarca(cena.origem);
+    if (cena.circulo) desenharRotulos(cena, caixaMarca);
     desenharPontos(cena);
-    desenharMarca(cena.origem);
+    if (caixaMarca) desenharMarca(cena.origem, caixaMarca);
   }
 
   function agendarDesenho() {
