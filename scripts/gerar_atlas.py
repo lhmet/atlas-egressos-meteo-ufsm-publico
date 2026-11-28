@@ -23,7 +23,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
 from preparar_atlas import (
-    CADASTRO, COORDENADAS, ROOT, chave_destino, ler_csv, localizacao_nao_aplicavel,
+    CADASTRO, COORDENADAS, ROOT, chave_destino, destinos_linha, ler_csv, localizacao_nao_aplicavel,
     preparar, valor_informado,
 )
 
@@ -465,7 +465,7 @@ def metodologia(pdf, meta, resumo, registros, destinos):
          'A localização é uma referência do vínculo.'),
         ('Como ler as rotas',
          'As curvas representam vínculos entre o campus Camobi e os destinos. Os círculos agregam '
-         'pessoas por destino. Os vínculos em Santa Maria integram o núcleo de origem.'),
+         'pessoas por destino. Cada pessoa entra uma vez no total geral, inclusive quando tem dois vínculos. Os vínculos em Santa Maria integram o núcleo de origem.'),
         ('Hierarquia de evidências',
          'Páginas institucionais, atos e produção científica recente orientam a verificação. '
          'Perfis, currículos públicos e confirmações na revisão complementam as fontes.'),
@@ -537,7 +537,9 @@ def celulas_cadastro(r, fontes):
     def campos(*valores):
         return '<br/>'.join(escape(valor) for valor in valores if valor_informado(valor)) or '—'
 
-    local = ', '.join(filter(None, (valor_informado(r[c]) for c in ('cidade', 'uf', 'pais'))))
+    local = ' · '.join(
+        ', '.join(filter(None, destino.values())) for destino in destinos_linha(r)
+    )
     if localizacao_nao_aplicavel(r):
         local = 'Localização não aplicável'
     fonte = fontes.get(valor_informado(r['url']))

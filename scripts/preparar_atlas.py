@@ -42,6 +42,19 @@ def localizacao_nao_aplicavel(linha):
     )
 
 
+CAMPOS_DESTINO = ("cidade", "uf", "pais")
+
+
+def destinos_linha(linha):
+    partes = [linha[campo].split("|") for campo in CAMPOS_DESTINO]
+    if len({len(valores) for valores in partes}) != 1:
+        raise ValueError(f"ID {linha['id']}: cidade, UF e país devem ter o mesmo número de destinos")
+    return [
+        dict(zip(CAMPOS_DESTINO, map(valor_informado, valores)))
+        for valores in zip(*partes)
+    ]
+
+
 def chave_destino(linha):
     return tuple(
         unicodedata.normalize("NFC", valor_informado(linha[c])).casefold()
@@ -123,41 +136,45 @@ def preparar(cadastro, tabela, *, somente_publico=False):
         contagens["conferidos"] += conferido == "sim"
         if mapeado != "true":
             continue
-        destino = chave_destino(linha)
         if localizacao_nao_aplicavel(linha):
             erros.append(f"ID {ident}: destino marcado para o mapa, mas localização não se aplica")
             continue
-        precisao = precisao_destino(destino)
-        ponto = pontos.get(destino)
-        if precisao:
-            if centros is None:
-                centros = ler_centros()
-            paises, estados = centros
-            codigos = paises.get(chave_nome(destino[2]), {})
-            candidatos = codigos
-            if precisao == "estado" and len(codigos) == 1:
-                candidatos = estados.get((next(iter(codigos)), chave_nome(destino[1])), {})
-            if len(codigos) != 1 or len(candidatos) != 1:
-                erros.append(f"ID {ident}: centro de {precisao} ausente ou ambíguo: "
-                             f"{linha['uf']!r} / {linha['pais']!r}")
+        vistos = set()
+        for local in destinos_linha(linha):
+            destino = chave_destino(local)
+            if destino in vistos:
                 continue
-            ponto = next(iter(candidatos.values()))
-        if ponto is None:
-            cidade = valor_informado(linha["cidade"]) or "(cidade pendente)"
-            erros.append(f"ID {ident}: destino mapeado sem coordenadas: {cidade!r} / {linha['uf']!r} / {linha['pais']!r}")
-            continue
-        local = {c: valor_informado(linha[c]) for c in ("cidade", "uf", "pais")}
-        if precisao:
-            local["precisao"] = precisao
-            contagens["estimadas"] += 1
-        grupo = locais.setdefault(destino, dict(local, pessoas=0))
-        grupo["pessoas"] += 1
-        feicoes.append({
-            "type": "Feature",
-            "id": ident,
-            "geometry": {"type": "Point", "coordinates": ponto},
-            "properties": local,
-        })
+            vistos.add(destino)
+            precisao = precisao_destino(destino)
+            ponto = pontos.get(destino)
+            if precisao:
+                if centros is None:
+                    centros = ler_centros()
+                paises, estados = centros
+                codigos = paises.get(chave_nome(destino[2]), {})
+                candidatos = codigos
+                if precisao == "estado" and len(codigos) == 1:
+                    candidatos = estados.get((next(iter(codigos)), chave_nome(destino[1])), {})
+                if len(codigos) != 1 or len(candidatos) != 1:
+                    erros.append(f"ID {ident}: centro de {precisao} ausente ou ambíguo: "
+                                 f"{local['uf']!r} / {local['pais']!r}")
+                    continue
+                ponto = next(iter(candidatos.values()))
+            if ponto is None:
+                cidade = valor_informado(local["cidade"]) or "(cidade pendente)"
+                erros.append(f"ID {ident}: destino mapeado sem coordenadas: {cidade!r} / {local['uf']!r} / {local['pais']!r}")
+                continue
+            if precisao:
+                local["precisao"] = precisao
+                contagens["estimadas"] += 1
+            grupo = locais.setdefault(destino, dict(local, pessoas=0))
+            grupo["pessoas"] += 1
+            feicoes.append({
+                "type": "Feature",
+                "id": ident,
+                "geometry": {"type": "Point", "coordinates": ponto},
+                "properties": local,
+            })
     if erros:
         raise ValueError("\n".join(erros))
     if not ids:
@@ -165,7 +182,7 @@ def preparar(cadastro, tabela, *, somente_publico=False):
     resumo = {
         "registros": contagens["registros"],
         "conferidos": contagens["conferidos"],
-        "mapeados": len(feicoes),
+        "mapeados": len({f["id"] for f in feicoes}),
         "cidades_mapeadas": sum(bool(chave[0]) for chave in locais),
         "paises_mapeados": len({d[2] for d in locais}),
         "localizacoes_estimadas": contagens["estimadas"],

@@ -14,7 +14,7 @@
   "metodologia_publica": {
     "destinos": {
       "titulo": "O que os destinos representam",
-      "texto": "Para cada pessoa no mapa, o destino indica o local do vínculo profissional ou acadêmico mais recente identificado no levantamento."
+      "texto": "Os destinos indicam os locais dos vínculos profissionais ou acadêmicos mais recentes identificados. Uma pessoa com vínculos simultâneos pode aparecer em vários destinos e é contada uma única vez no total geral."
     },
     "rotas": {
       "titulo": "Linhas, círculos e origem",

@@ -1,5 +1,4 @@
 cidade,uf,pais,latitude,longitude,fonte
-Berlim,,Alemanha,52.52,13.405,
 Brasília,DF,Brasil,-15.7939,-47.8828,
 Cachoeira Paulista,SP,Brasil,-22.665,-45.0093,
 Cachoeirinha,RS,Brasil,-29.9477,-51.1016,
@@ -28,3 +27,5 @@ São Paulo,SP,Brasil,-23.5505,-46.6333,
 Torino,,Itália,45.0703,7.6869,
 Viçosa,MG,Brasil,-20.7549,-42.8825,
 Kanata,ON,Canadá,45.3001,-75.91606,https://www.geonames.org/5989117/
+Reims,Champagne-Ardenne,França,49.26526,4.02853,https://www.geonames.org/2984114/
+Canoas,RS,Brasil,-29.91778,-51.18361,https://www.geonames.org/3467467/
