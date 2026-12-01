@@ -60,9 +60,10 @@ function iniciarMapa({ globo, mapas, destinos }) {
   const haDestinosNoOutroHemisferio = destinosOrdenados.some(
     ([, destino]) => d3.geoDistance(globo.centro, destino.coord) > Math.PI / 2,
   );
+  const seloAbertura = document.querySelector(".radar-marca");
   const marca = new Image();
   marca.addEventListener("load", agendarDesenho);
-  marca.src = "assets/marcas.png";
+  marca.src = seloAbertura.querySelector("img").src;
 
   let vista = inicial;
   let selecionado = null;
@@ -299,15 +300,19 @@ function iniciarMapa({ globo, mapas, destinos }) {
     const diametro = 0.8 * Math.min(canvas.clientWidth * 0.43, 168) / pixelsPorUnidade;
     const raio = diametro / 2;
     const lado = origem[0] - esquerda >= diametro + margem + recuo ? -1 : 1;
-    const largura = diametro * 0.78;
+    const estilo = getComputedStyle(seloAbertura);
+    const escala = diametro / parseFloat(estilo.width);
+    const borda = parseFloat(estilo.borderLeftWidth) * escala;
+    const largura = diametro - 2 * (parseFloat(estilo.paddingLeft) * escala + borda);
     const altura = largura * marca.naturalHeight / marca.naturalWidth;
     const cx = lado < 0 ? esquerda + margem + raio : direita - margem - raio;
     const cy = base - margem - raio;
-    return { lado, x: cx - raio, y: cy - raio, cx, cy, raio, largura, altura };
+    return { lado, x: cx - raio, y: cy - raio, cx, cy, raio, largura, altura, borda,
+      corBorda: estilo.borderLeftColor, fundo: estilo.backgroundColor };
   }
 
   function desenharMarca(origem, caixa) {
-    const { cx, cy, raio, largura, altura } = caixa;
+    const { cx, cy, raio, largura, altura, borda, corBorda, fundo } = caixa;
     const angulo = Math.atan2(origem[1] - cy, origem[0] - cx);
 
     ctx.strokeStyle = cores.origem;
@@ -317,8 +322,10 @@ function iniciarMapa({ globo, mapas, destinos }) {
     ctx.lineTo(cx + raio * Math.cos(angulo), cy + raio * Math.sin(angulo));
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(cx, cy, raio, 0, 2 * Math.PI);
-    ctx.fillStyle = "#e5e8e9";
+    ctx.arc(cx, cy, raio - borda / 2, 0, 2 * Math.PI);
+    ctx.fillStyle = fundo;
+    ctx.strokeStyle = corBorda;
+    ctx.lineWidth = borda;
     ctx.fill();
     ctx.stroke();
     ctx.drawImage(marca, cx - largura / 2, cy - altura / 2, largura, altura);
