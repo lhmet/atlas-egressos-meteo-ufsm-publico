@@ -60,10 +60,11 @@ function iniciarMapa({ globo, mapas, destinos }) {
   const haDestinosNoOutroHemisferio = destinosOrdenados.some(
     ([, destino]) => d3.geoDistance(globo.centro, destino.coord) > Math.PI / 2,
   );
-  const seloAbertura = document.querySelector(".radar-marca");
-  const marca = new Image();
-  marca.addEventListener("load", agendarDesenho);
-  marca.src = seloAbertura.querySelector("img").src;
+  const seloMapa = document.querySelector(".radar-marca").cloneNode(true);
+  seloMapa.classList.add("selo-mapa");
+  seloMapa.setAttribute("aria-hidden", "true");
+  seloMapa.hidden = true;
+  canvas.parentElement.append(seloMapa);
 
   let vista = inicial;
   let selecionado = null;
@@ -293,26 +294,25 @@ function iniciarMapa({ globo, mapas, destinos }) {
   }
 
   function posicionarMarca(origem) {
-    if (!noQuadro(origem) || !marca.naturalWidth) return null;
+    if (!noQuadro(origem)) return null;
     const [esquerda, , direita, base] = quadroVisivel;
     const margem = 12 / pixelsPorUnidade;
     const recuo = 8 / pixelsPorUnidade;
-    const diametro = 0.8 * Math.min(canvas.clientWidth * 0.43, 168) / pixelsPorUnidade;
+    const diametro = parseFloat(getComputedStyle(seloMapa).width) / pixelsPorUnidade;
     const raio = diametro / 2;
     const lado = origem[0] - esquerda >= diametro + margem + recuo ? -1 : 1;
-    const estilo = getComputedStyle(seloAbertura);
-    const escala = diametro / parseFloat(estilo.width);
-    const borda = parseFloat(estilo.borderLeftWidth) * escala;
-    const largura = diametro - 2 * (parseFloat(estilo.paddingLeft) * escala + borda);
-    const altura = largura * marca.naturalHeight / marca.naturalWidth;
     const cx = lado < 0 ? esquerda + margem + raio : direita - margem - raio;
     const cy = base - margem - raio;
-    return { lado, x: cx - raio, y: cy - raio, cx, cy, raio, largura, altura, borda,
-      corBorda: estilo.borderLeftColor, fundo: estilo.backgroundColor };
+    return { lado, y: cy - raio, cx, cy, raio };
   }
 
   function desenharMarca(origem, caixa) {
-    const { cx, cy, raio, largura, altura, borda, corBorda, fundo } = caixa;
+    seloMapa.hidden = !caixa;
+    if (!caixa) return;
+    const { cx, cy, raio } = caixa;
+    const [esquerda, topo] = quadroVisivel;
+    seloMapa.style.left = `${(cx - esquerda) * pixelsPorUnidade}px`;
+    seloMapa.style.top = `${(cy - topo) * pixelsPorUnidade}px`;
     const angulo = Math.atan2(origem[1] - cy, origem[0] - cx);
 
     ctx.strokeStyle = cores.origem;
@@ -321,14 +321,7 @@ function iniciarMapa({ globo, mapas, destinos }) {
     ctx.moveTo(...origem);
     ctx.lineTo(cx + raio * Math.cos(angulo), cy + raio * Math.sin(angulo));
     ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(cx, cy, raio - borda / 2, 0, 2 * Math.PI);
-    ctx.fillStyle = fundo;
-    ctx.strokeStyle = corBorda;
-    ctx.lineWidth = borda;
-    ctx.fill();
-    ctx.stroke();
-    ctx.drawImage(marca, cx - largura / 2, cy - altura / 2, largura, altura);
+
   }
 
   function desenharRotulos({ pontos, origem }, caixaMarca) {
@@ -398,7 +391,7 @@ function iniciarMapa({ globo, mapas, destinos }) {
     const caixaMarca = posicionarMarca(cena.origem);
     if (cena.circulo) desenharRotulos(cena, caixaMarca);
     desenharPontos(cena);
-    if (caixaMarca) desenharMarca(cena.origem, caixaMarca);
+    desenharMarca(cena.origem, caixaMarca);
   }
 
   function agendarDesenho() {
