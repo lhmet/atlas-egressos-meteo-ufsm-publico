@@ -214,6 +214,20 @@ function iniciarMapa({ globo, mapas, destinos }) {
   }
 
   function desenharRotas({ origem, pontos }) {
+    if (vistaGlobal()) {
+      for (const [id, d] of destinosOrdenados) {
+        if (d3.geoDistance(globo.origem, d.coord) < 1e-9) continue;
+        const realce = nivel(id);
+        ctx.beginPath();
+        caminhoGlobo({ type: "LineString", coordinates: [globo.origem, d.coord] });
+        ctx.strokeStyle = d.brasil ? cores.brasil : cores.exterior;
+        ctx.globalAlpha = realce ? 0.97 : (selecionado ? 0.19 : 0.66);
+        ctx.lineWidth = realce ? 2.4 : 0.8 + Math.sqrt(d.pessoas) * 0.25;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      return;
+    }
     if (!origem) return;
     const [ox, oy] = origem;
     for (const [id, x, y] of pontos) {
