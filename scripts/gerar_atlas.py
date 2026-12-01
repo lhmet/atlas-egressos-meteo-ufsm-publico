@@ -315,6 +315,12 @@ def globo(pdf, meta, resumo, destinos, mundo, centro=CENTRO_GLOBO, abertura=True
                   205, 13, TEXTO, 'Bold')
         texto(pdf, d['pais'].upper(), 1174, pos_y + 15, 9, cor, 'Mono')
 
+    if abertura:
+        paises_fora_da_vista = sorted({d['pais'] for d in destinos if not projetar(*d['coord'])[2]})
+        if paises_fora_da_vista:
+            texto(pdf, 'TAMBÉM NO MAPA DA PÁGINA 2', 60, 752, 10, LILAS, 'Mono')
+            paragrafo(pdf, escape(' · '.join(paises_fora_da_vista)), 60, 763, 330, 15, TEXTO)
+
     for lx, cor, legenda in [(60, VERDE, 'VÍNCULOS NO BRASIL'),
                             (295, LILAS, 'VÍNCULOS NO EXTERIOR'),
                             (555, OURO, 'ORIGEM · UFSM / CAMOBI')]:
