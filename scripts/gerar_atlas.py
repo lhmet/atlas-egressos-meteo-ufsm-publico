@@ -220,18 +220,46 @@ def destinos_mapa(camada):
     return ordenados
 
 
-def pontos_e_rotas(pdf, destinos, projetar, origem, globo=False):
+def arco_geografico(origem, destino):
+    lon0, lat0 = map(math.radians, origem)
+    lon1, lat1 = map(math.radians, destino)
+    delta = lon1 - lon0
+    leste = math.sin(delta) * math.cos(lat1)
+    norte = math.cos(lat0) * math.sin(lat1) - math.sin(lat0) * math.cos(lat1) * math.cos(delta)
+    distancia = math.atan2(math.hypot(leste, norte),
+                           math.sin(lat0) * math.sin(lat1) + math.cos(lat0) * math.cos(lat1) * math.cos(delta))
+    rumo = math.atan2(leste, norte)
+    passos = max(1, math.ceil(math.degrees(distancia) * 2))
+    for i in range(passos + 1):
+        trecho = distancia * i / passos
+        lat = math.asin(max(-1, min(1, math.sin(lat0) * math.cos(trecho)
+                                    + math.cos(lat0) * math.sin(trecho) * math.cos(rumo))))
+        lon = lon0 + math.atan2(math.sin(rumo) * math.sin(trecho) * math.cos(lat0),
+                                math.cos(trecho) - math.sin(lat0) * math.sin(lat))
+        yield math.degrees(lon), math.degrees(lat)
+
+
+def pontos_e_rotas(pdf, destinos, projetar, origem, origem_globo=None):
     visiveis = [(d, projetar(*d['coord'])) for d in destinos]
     visiveis = [(d, ponto) for d, ponto in visiveis if ponto[2]]
-    if origem[2]:
+    if origem_globo is not None:
+        pdf.saveState()
+        pdf.setStrokeAlpha(0.66)
+        for d in destinos:
+            if chave_destino(d) == ('santa maria', 'rs', 'brasil'):
+                continue
+            cor = VERDE if no_brasil(d) else LILAS
+            pontos = (projetar(*coord) for coord in arco_geografico(origem_globo, d['coord']))
+            trilha(pdf, pontos, cor, 0.65 + 0.18 * math.sqrt(d['pessoas']))
+        pdf.restoreState()
+    elif origem[2]:
         pdf.saveState()
         pdf.setStrokeAlpha(0.45)
         for d, ponto in visiveis:
             if chave_destino(d) == ('santa maria', 'rs', 'brasil'):
                 continue
-            cor = LILAS if globo and not no_brasil(d) else VERDE
             for i in range(d['pessoas']):
-                rota(pdf, origem, ponto, cor, 0.17 + (i - (d['pessoas'] - 1) / 2) * 0.012)
+                rota(pdf, origem, ponto, VERDE, 0.17 + (i - (d['pessoas'] - 1) / 2) * 0.012)
         pdf.restoreState()
     for d, (x, y, _) in visiveis:
         cor = VERDE if no_brasil(d) else LILAS
@@ -293,8 +321,9 @@ def globo(pdf, meta, resumo, destinos, mundo, centro=CENTRO_GLOBO, abertura=True
         for aneis in poligonos:
             poligono(pdf, aneis, projetar, '#315364',
                      '#184751' if props['iso_a2'] == 'BR' else TERRA, 0.45)
-    origem = projetar(meta['origem']['longitude'], meta['origem']['latitude'])
-    visiveis = pontos_e_rotas(pdf, destinos, projetar, origem, globo=True)
+    origem_globo = (meta['origem']['longitude'], meta['origem']['latitude'])
+    origem = projetar(*origem_globo)
+    visiveis = pontos_e_rotas(pdf, destinos, projetar, origem, origem_globo=origem_globo)
     pdf.restoreState()
     marcas_origem(pdf, origem, 44)
 
@@ -310,7 +339,7 @@ def globo(pdf, meta, resumo, destinos, mundo, centro=CENTRO_GLOBO, abertura=True
         y_anterior = pos_y
         cor = VERDE if no_brasil(d) else LILAS
         linha(pdf, px, py, 1166, pos_y - 4, cor, 0.45)
-        rotulo = nome_local(d) if d.get('precisao') else d['cidade']
+        rotulo = d['cidade'] or d['uf'] or d['pais']
         paragrafo(pdf, escape(f"{rotulo} ({d['pessoas']})"), 1174, pos_y - 15,
                   205, 13, TEXTO, 'Bold')
         texto(pdf, d['pais'].upper(), 1174, pos_y + 15, 9, cor, 'Mono')
