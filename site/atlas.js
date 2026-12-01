@@ -296,7 +296,7 @@ function iniciarMapa({ globo, mapas, destinos }) {
     const [esquerda, , direita, base] = quadroVisivel;
     const margem = 12 / pixelsPorUnidade;
     const recuo = 8 / pixelsPorUnidade;
-    const diametro = Math.min(canvas.clientWidth * 0.43, 168) / pixelsPorUnidade;
+    const diametro = 0.8 * Math.min(canvas.clientWidth * 0.43, 168) / pixelsPorUnidade;
     const raio = diametro / 2;
     const lado = origem[0] - esquerda >= diametro + margem + recuo ? -1 : 1;
     const largura = diametro * 0.78;
