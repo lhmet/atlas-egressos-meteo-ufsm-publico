@@ -1,0 +1,82 @@
+:root {
+  --sc-canvas: #f9faf7; --sc-ink: #10251e; --sc-accent: #086757;
+  --sc-font-display: Epilogue, system-ui, sans-serif;
+}
+.atlas-editorial { color: #10251e; }
+.atlas-editorial .barra-topo { min-height: 72px; }
+.capa { position: relative; isolation: isolate; overflow: hidden; background: #0b201b; color: #f5f6e8; }
+.capa-conteudo { position: relative; display: grid; align-content: center; min-height: min(83svh, 740px); padding-block: 92px; }
+.capa .edicao { margin: 0 0 28px; color: #b6cfc1; font-size: .83rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; }
+.capa h1 { font-size: clamp(3.65rem, 8.8vw, 9rem); line-height: .97; letter-spacing: -.085em; margin: 0; font-weight: 700; }
+.capa .introducao { color: #d6e3d9; font-size: clamp(1rem, 1.5vw, 1.3rem); max-width: 37ch; margin: 26px 0; }
+.capa .botao-principal { color: #0b201b; background: #d4f2dc; border-color: #d4f2dc; }
+.capa .botao-principal:hover { background: #fff; }
+.capa-grade { position: absolute; inset: -30px 0; z-index: -2; opacity: .52; background-image: linear-gradient(#254639 1px, transparent 1px), linear-gradient(90deg, #254639 1px, transparent 1px); background-size: 82px 82px; mask-image: linear-gradient(90deg, transparent 22%, #000 80%); }
+.capa-orbita { position: absolute; z-index: -1; width: min(55vw, 800px); aspect-ratio: 1; right: -4vw; bottom: -21%; rotate: -24deg; }
+.radar-marca { position: absolute; inset: 50% auto auto 50%; width: clamp(86px, 11vw, 148px); aspect-ratio: 1; display: grid; place-items: center; padding: clamp(10px, 1.4vw, 18px); box-sizing: border-box; border-radius: 50%; border: 2px solid #e6bf75; background: #f9faf7; transform: translate(-50%, -50%) rotate(24deg); }
+.radar-marca img { display: block; width: 100%; height: auto; }
+.capitulo-mapa { padding-block: clamp(55px, 8vw, 112px); background: #e9efe8; }
+.capitulo-mapa h2#titulo-capitulo-mapa { font-size: clamp(2.2rem, 4.7vw, 5rem); line-height: 1.03; letter-spacing: -.07em; margin: 0; }
+.mapa-contexto { margin: 14px 0 28px; color: #354641; }
+.capitulo-mapa .cartografia { width: 100%; }
+.capitulo-mapa .mapa-janela { aspect-ratio: 3 / 2; }
+.totais { background: #fff; border-bottom: 1px solid #ccd7d0; }
+.totais .numeros { margin: 0; padding: 30px 0; border: 0; display: grid; grid-template-columns: 2fr 1fr 1fr; }
+.totais .numeros dd { font-size: clamp(1.75rem, 4vw, 4rem); }
+.atlas-editorial .rodape { border-top: 1px solid #385a4b; }
+.atlas-editorial .indice-secao h2, .atlas-editorial .metodo h2 { letter-spacing: -.06em; }
+@media (max-width: 620px) {
+  .capa-conteudo { min-height: 72svh; padding-block: 72px 96px; }
+  .capa h1 { font-size: clamp(2.8rem, 12vw, 4.6rem); }
+  .capa .edicao { max-width: 30ch; }
+  .capa-orbita { width: 88vw; bottom: -14%; right: -26%; }
+  .capa-grade { background-size: 46px 46px; }
+  .capitulo-mapa .mapa-janela { aspect-ratio: 5 / 4; }
+  .totais .numeros { grid-template-columns: 1.6fr 1fr 1fr; gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-editorial { scroll-behavior: auto; }
+  .capa-grade, .capa-orbita { transform: none !important; }
+}
+
+.capa h1 { letter-spacing: -.065em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .radar-marca img { animation: radar-pulso 7s ease-in-out infinite; }
+  .radar-ondas i {
+    position: absolute;
+    inset: 0;
+    border: 1px solid #91c9ae;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    animation: radar-onda 7s linear infinite;
+  }
+  .radar-ondas i:nth-child(2) { animation-delay: .14s; }
+  .radar-ondas i:nth-child(3) { animation-delay: .28s; }
+  .radar-ondas i:nth-child(4) { animation-delay: .42s; }
+  .radar-ondas i:nth-child(5) { animation-delay: .56s; }
+  .radar-ondas i:nth-child(6) { animation-delay: .70s; }
+}
+@keyframes radar-pulso {
+  0%, 17%, 100% { scale: 1; }
+  6.4% { scale: 1.13; }
+}
+@keyframes radar-onda {
+  0% { scale: .19; opacity: 0; }
+  5.7% { opacity: .68; }
+  34.3% { opacity: .40; }
+  62.9% { opacity: 0; }
+  71.43%, 100% { scale: 4.5; opacity: 0; }
+}
+
+.radar-geografia {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: calc(6 * clamp(198px, 25.3vw, 340px));
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -83.333333%) rotate(24deg);
+  transform-origin: 50% 83.333333%;
+  pointer-events: none;
+}

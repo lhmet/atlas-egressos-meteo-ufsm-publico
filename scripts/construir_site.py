@@ -98,7 +98,8 @@ def construir_site(saida, edicao):
     fonte_site = ROOT / 'site'
     saida.mkdir(parents=True, exist_ok=True)
     shutil.copytree(fonte_site / 'assets', saida / 'assets', dirs_exist_ok=True)
-    for nome in ('base.css', 'tokens.css', 'atlas.css', 'atlas.js'):
+    for nome in ('base.css', 'tokens.css', 'atlas.css', 'atlas.js', 'abertura.css',
+                 'scrollcraft.css', 'scrollcraft.js'):
         shutil.copyfile(fonte_site / nome, saida / nome)
     shutil.copyfile(ROOT / 'referencia/marcas/meteorologia_ufsm.png', saida / 'assets/marcas.png')
     atlas_publico = saida / 'atlas.pdf'
@@ -132,8 +133,11 @@ def construir_site(saida, edicao):
         textos[f'titulo_{chave}'] = escape(titulo)
         textos[f'texto_{chave}'] = escape(texto)
     creditos = meta['creditos']
+    atualizacao = meta.get('atualizacao_cadastro')
+    data_cadastro = (f'Dados atualizados em {atualizacao}.' if atualizacao
+                     else f"Levantamento inicial em {meta['consulta']}.")
     html = Template((fonte_site / 'index.html').read_text(encoding='utf-8')).substitute(
-        titulo=escape(meta['titulo']), consulta=escape(meta['consulta']), versao=versao,
+        titulo=escape(meta['titulo']), data_cadastro=escape(data_cadastro), versao=versao,
         autor=escape(creditos['ideia_e_concepcao']), qualificacao=escape(creditos['qualificacao']),
         cor_brasil=VERDE, cor_exterior=LILAS, cor_origem=OURO,
         cor_terra_regional=TERRA, cor_limite_estadual=LIMITE_ESTADUAL,

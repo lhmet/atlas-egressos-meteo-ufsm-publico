@@ -10,9 +10,12 @@
   <link rel="stylesheet" href="atlas.css?v=3">
   <script src="assets/vendor/d3-array-3.2.4.min.js" defer></script>
   <script src="assets/vendor/d3-geo-3.1.1.min.js" defer></script>
-  <script src="atlas.js?v=6" data-cartografia="assets/cartografia.json?edicao=$versao&amp;v=6" defer></script>
+  <script src="atlas.js?v=7" data-cartografia="assets/cartografia.json?edicao=$versao&amp;v=6" defer></script>
+  <link rel="stylesheet" href="scrollcraft.css">
+  <link rel="stylesheet" href="abertura.css?v=1">
+  <script src="scrollcraft.js" defer></script>
 </head>
-<body>
+<body class="atlas-editorial">
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
   <header class="cabecalho">
     <div class="container barra-topo">
@@ -29,18 +32,25 @@
   </header>
 
   <main id="conteudo">
-    <section class="container abertura" aria-labelledby="titulo">
+    <section class="capa" data-sc-act="flow" aria-labelledby="titulo">
+      <div class="capa-grade" data-sc-parallax="-0.45" aria-hidden="true"></div>
+      <div class="capa-orbita" data-sc-parallax="0.8" aria-hidden="true"><div class="radar-ondas"><i></i><i></i><i></i><i></i><i></i><i></i></div><img class="radar-geografia" src="assets/contornos-radar.svg" alt="" width="1200" height="1200"><span class="radar-marca"><img src="assets/marcas.png" alt="" width="709" height="488"></span></div>
+      <div class="container capa-conteudo">
+        <p class="edicao">Atlas de trajetórias · Meteorologia UFSM</p>
       <div class="abertura-texto">
         <h1 id="titulo">Da UFSM,<br>para o mundo.</h1>
         <p class="introducao">Vínculos profissionais e acadêmicos de pessoas formadas em Meteorologia na UFSM.</p>
-        <a class="botao botao-principal" href="#destinos">Explorar destinos</a>
-        <dl class="numeros">
-          <div><dt>Pessoas do levantamento no mapa</dt><dd>$mapeados <span class="cobertura">de $registros</span></dd></div>
-          <div><dt>Cidades</dt><dd>$cidades</dd></div>
-          <div><dt>Países</dt><dd>$paises</dd></div>
-        </dl>
+        <a class="botao botao-principal" href="#mapa">Explorar o mapa</a>
+
       </div>
 
+      </div>
+    </section>
+
+    <section class="capitulo-mapa" aria-labelledby="titulo-capitulo-mapa">
+      <div class="container">
+        <h2 id="titulo-capitulo-mapa">Uma origem, muitos destinos</h2>
+        <p class="mapa-contexto">Do campus Camobi aos vínculos identificados no Brasil e no exterior.</p>
       <figure class="cartografia" id="mapa" tabindex="-1" aria-labelledby="titulo-mapa"
               style="--mapa-brasil: $cor_brasil; --mapa-exterior: $cor_exterior; --mapa-origem: $cor_origem; --mapa-terra-regional: $cor_terra_regional; --mapa-limite-estadual: $cor_limite_estadual;">
         <div class="mapa-topo">
@@ -79,8 +89,18 @@
             <li id="legenda-estimativa" hidden><span class="simbolo simbolo-estimativa" aria-hidden="true"></span>Localização aproximada</li>
           </ul>
         </figcaption>
-      </figure>
+        </figure>
+      </div>
     </section>
+    <div class="totais">
+      <div class="container">
+        <dl class="numeros">
+          <div><dt>Pessoas do levantamento no mapa</dt><dd><span aria-hidden="true" data-sc-count="0 $mapeados" data-sc-count-ms="650">$mapeados</span><span class="visualmente-oculto">$mapeados</span> <span class="cobertura">de $registros</span></dd></div>
+          <div><dt>Cidades</dt><dd><span aria-hidden="true" data-sc-count="0 $cidades" data-sc-count-ms="650">$cidades</span><span class="visualmente-oculto">$cidades</span></dd></div>
+          <div><dt>Países</dt><dd><span aria-hidden="true" data-sc-count="0 $paises" data-sc-count-ms="650">$paises</span><span class="visualmente-oculto">$paises</span></dd></div>
+        </dl>
+      </div>
+    </div>
 
     <section class="container secao indice-secao" id="destinos" aria-labelledby="titulo-destinos">
       <div class="indice-topo">
@@ -89,15 +109,13 @@
           <p>As barras comparam o número de pessoas por destino.</p>
         </div>
         <div class="filtros" id="filtros" hidden>
-          <label for="busca">Buscar cidade, sigla da UF ou país</label>
-          <input type="search" id="busca" placeholder="Santa Maria" autocomplete="off">
           <label class="visualmente-oculto" for="recorte">Filtrar por região</label>
           <select id="recorte">
             <option value="">Todos os destinos</option>
             <option value="brasil">Brasil</option>
             <option value="exterior">Exterior</option>
           </select>
-          <p class="dica-busca">Ao selecionar um destino, ele é destacado no mapa.</p>
+          <p class="dica-recorte">Ao selecionar um destino, ele é destacado no mapa.</p>
         </div>
       </div>
       <p class="resultado" id="resultado" aria-live="polite">$destinos destinos, em ordem de número de pessoas.</p>
@@ -112,7 +130,7 @@
       <div class="container secao metodo">
         <div class="metodo-intro">
           <h2 id="titulo-metodo">Como ler o Atlas</h2>
-          <p>Levantamento inicial em $consulta.</p>
+          <p>$data_cadastro</p>
         </div>
         <div class="metodo-itens">
           <details>

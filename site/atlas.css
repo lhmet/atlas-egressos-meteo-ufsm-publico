@@ -251,7 +251,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .indice-topo p, .metodo-intro p { margin-top: var(--space-md); }
 .filtros { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs) var(--space-xs); }
 .filtros label { grid-column: 1 / -1; font-size: .82rem; font-weight: 650; }
-.dica-busca { grid-column: 1 / -1; font-size: .82rem; color: var(--color-muted); }
+.dica-recorte { grid-column: 1 / -1; font-size: .82rem; color: var(--color-muted); }
 .filtros input, .filtros select {
   min-height: 46px;
   min-width: 0;

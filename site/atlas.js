@@ -11,10 +11,6 @@ function limitar(valor, minimo, maximo) {
   return Math.max(minimo, Math.min(maximo, valor));
 }
 
-function normalizar(texto) {
-  return texto.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").trim();
-}
-
 function iniciarMapa({ globo, mapas, destinos }) {
   const canvas = document.getElementById("cartograma");
   const ctx = canvas.getContext("2d");
@@ -29,7 +25,6 @@ function iniciarMapa({ globo, mapas, destinos }) {
   const ampliar = document.getElementById("ampliar-mapa");
   const restaurar = document.getElementById("restaurar-mapa");
   const foco = document.getElementById("foco-mapa");
-  const busca = document.getElementById("busca");
   const recorte = document.getElementById("recorte");
   const resultado = document.getElementById("resultado");
   const expandir = document.getElementById("mostrar-destinos");
@@ -81,6 +76,33 @@ function iniciarMapa({ globo, mapas, destinos }) {
   let quadroVisivel = [0, 0, largura, altura];
   let pixelsPorUnidade = 1;
   let redesenho = 0;
+  const movimentoReduzido = matchMedia("(prefers-reduced-motion: reduce)");
+  let exploracaoManual = false;
+  let longitudeAnterior;
+  const capitulo = quadro.closest(".capitulo-mapa");
+  function girarAoRolar() {
+    if (!capitulo || movimentoReduzido.matches || exploracaoManual || vista !== "mundo") return;
+    const topo = capitulo.getBoundingClientRect().top;
+    const progresso = limitar(0.78 - topo / window.innerHeight, 0, 1);
+    const suavizado = progresso * progresso * (3 - 2 * progresso);
+    const longitude = globo.centro[0] - 28 * (1 - suavizado);
+    if (longitude === longitudeAnterior) return;
+    longitudeAnterior = longitude;
+    centro = [longitude, globo.centro[1]];
+    agendarDesenho();
+  }
+  function assumirMapa() {
+    exploracaoManual = true;
+    window.removeEventListener("scroll", girarAoRolar);
+  }
+  if (capitulo) {
+    window.addEventListener("scroll", girarAoRolar, { passive: true });
+    quadro.addEventListener("pointerdown", assumirMapa);
+    quadro.addEventListener("focusin", assumirMapa);
+    document.getElementById("destinos").addEventListener("click", (evento) => {
+      if (evento.target.closest("#lista-destinos a")) assumirMapa();
+    }, true);
+  }
   const ponteiros = new Map();
   let inicioArraste;
   let houveMovimento = false;
@@ -461,19 +483,16 @@ function iniciarMapa({ globo, mapas, destinos }) {
   }
 
   function filtrar() {
-    const consulta = normalizar(busca.value);
     const regiao = recorte.value;
-    const filtra = Boolean(consulta || regiao);
+    const filtra = Boolean(regiao);
     let encontrados = 0;
     for (const item of itens) {
-      const d = destinos[item.dataset.id];
-      const corresponde = (!regiao || item.dataset.regiao === regiao)
-        && normalizar(d.nome + " " + d.pais).includes(consulta);
+      const corresponde = !regiao || item.dataset.regiao === regiao;
       if (corresponde) encontrados++;
       item.hidden = !corresponde || (!filtra && !expandido && encontrados > limiteIndice);
     }
     const contagem = encontrados === 1 ? "1 destino" : `${encontrados} destinos`;
-    resultado.textContent = encontrados === 0 ? "Nenhum destino encontrado. Tente outra busca."
+    resultado.textContent = encontrados === 0 ? "Nenhum destino neste recorte."
       : (filtra ? `${contagem}.` : `${contagem}, ordenados pelo número de pessoas.`);
     expandir.hidden = filtra || encontrados <= limiteIndice;
     expandir.setAttribute("aria-expanded", String(expandido));
@@ -592,7 +611,6 @@ function iniciarMapa({ globo, mapas, destinos }) {
     else return;
     evento.preventDefault();
   });
-  busca.addEventListener("input", filtrar);
   recorte.addEventListener("change", filtrar);
   expandir.addEventListener("click", () => {
     expandido = !expandido;
