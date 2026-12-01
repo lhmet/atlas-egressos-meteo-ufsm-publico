@@ -296,32 +296,32 @@ function iniciarMapa({ globo, mapas, destinos }) {
     const [esquerda, , direita, base] = quadroVisivel;
     const margem = 12 / pixelsPorUnidade;
     const recuo = 8 / pixelsPorUnidade;
-    const larguraCaixa = Math.min(canvas.clientWidth * 0.43, 168) / pixelsPorUnidade;
-    const lado = origem[0] - esquerda >= larguraCaixa + margem + recuo ? -1 : 1;
-    const larguraImagem = larguraCaixa - 2 * recuo;
-    const alturaImagem = larguraImagem * marca.naturalHeight / marca.naturalWidth;
-    const alturaCaixa = alturaImagem + 2 * recuo;
-    const x = lado < 0 ? esquerda + margem : direita - larguraCaixa - margem;
-    const y = base - alturaCaixa - margem;
-    return { lado, x, y, larguraCaixa, alturaCaixa, recuo, larguraImagem, alturaImagem };
+    const diametro = Math.min(canvas.clientWidth * 0.43, 168) / pixelsPorUnidade;
+    const raio = diametro / 2;
+    const lado = origem[0] - esquerda >= diametro + margem + recuo ? -1 : 1;
+    const largura = diametro * 0.78;
+    const altura = largura * marca.naturalHeight / marca.naturalWidth;
+    const cx = lado < 0 ? esquerda + margem + raio : direita - margem - raio;
+    const cy = base - margem - raio;
+    return { lado, x: cx - raio, y: cy - raio, cx, cy, raio, largura, altura };
   }
 
   function desenharMarca(origem, caixa) {
-    const { lado, x, y, larguraCaixa, alturaCaixa, recuo, larguraImagem, alturaImagem } = caixa;
-    const borda = lado < 0 ? x + larguraCaixa : x;
+    const { cx, cy, raio, largura, altura } = caixa;
+    const angulo = Math.atan2(origem[1] - cy, origem[0] - cx);
 
     ctx.strokeStyle = cores.origem;
     ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.moveTo(...origem);
-    ctx.lineTo(borda, y + alturaCaixa / 2);
+    ctx.lineTo(cx + raio * Math.cos(angulo), cy + raio * Math.sin(angulo));
     ctx.stroke();
     ctx.beginPath();
-    ctx.roundRect(x, y, larguraCaixa, alturaCaixa, recuo);
-    ctx.fillStyle = "#f9faf7";
+    ctx.arc(cx, cy, raio, 0, 2 * Math.PI);
+    ctx.fillStyle = "#e5e8e9";
     ctx.fill();
     ctx.stroke();
-    ctx.drawImage(marca, x + recuo, y + recuo, larguraImagem, alturaImagem);
+    ctx.drawImage(marca, cx - largura / 2, cy - altura / 2, largura, altura);
   }
 
   function desenharRotulos({ pontos, origem }, caixaMarca) {
