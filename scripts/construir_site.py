@@ -1,6 +1,7 @@
 """Compila a página do Atlas a partir do cadastro público e dos mapas da edição."""
 import argparse
 import json
+import math
 import shutil
 from functools import partial
 from hashlib import sha256
@@ -74,6 +75,34 @@ def linha_indice(destino, maior):
     )
 
 
+def ecos_radar(destinos, origem, estados):
+    cidades = {'Porto Alegre', 'Florianópolis', 'Curitiba', 'Foz do Iguaçu',
+               'São Paulo', 'Brasília', 'Cachoeira Paulista', 'Viçosa'}
+    lon0, lat0 = origem
+    fator = math.cos(math.radians(lat0))
+    rs = next(poligonos for props, poligonos in estados if props['SIGLA_UF'] == 'RS')
+    lons, lats = zip(*(coord for poligono in rs for coord in poligono[0]))
+    escala = 188 / max((max(lons) - min(lons)) * fator, max(lats) - min(lats))
+    ecos = []
+    for d in destinos:
+        if not no_brasil(d) or d['cidade'] not in cidades:
+            continue
+        lon, lat = d['coord']
+        dx, dy = (lon - lon0) * fator * escala, -(lat - lat0) * escala
+        x, y = 100 + dx, 100 + dy
+        angulo = (math.degrees(math.atan2(dx, -dy)) + 24) % 360
+        atraso = 7 * angulo / 360
+        ecos.append(
+            f'<g class="eco-radar" style="--eco-atraso:{atraso:.3f}s">'
+            f'<title>{escape(nome_local(d))}</title>'
+            f'<circle class="eco-halo" cx="{x:.2f}" cy="{y:.2f}" r="7"/>'
+            f'<path class="eco-ponto eco-capelo" transform="translate({x:.2f} {y:.2f}) scale(1.3)" '
+            'd="M-5 -1L0 -3.5L5 -1L0 1.5Z M-3 1L0 2.5L3 1V3Q0 5 -3 3Z M4 -.2H4.9V3.4H4Z"/>'
+            '</g>'
+        )
+    return ''.join(ecos)
+
+
 def construir_site(saida, edicao):
     camada, resumo = preparar(CADASTRO, COORDENADAS, somente_publico=True)
     destinos = destinos_mapa(camada)
@@ -145,7 +174,7 @@ def construir_site(saida, edicao):
         revisao=escape(creditos['revisao_e_validacao']),
         registros=resumo['registros'], mapeados=resumo['mapeados'],
         cidades=resumo['cidades_mapeadas'], paises=resumo['paises_mapeados'],
-        destinos=len(destinos),
+        destinos=len(destinos), ecos_radar=ecos_radar(destinos, origem, estados),
         indice='\n'.join(linha_indice(d, maior) for d in destinos),
         **textos,
     )

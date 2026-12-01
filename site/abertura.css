@@ -13,7 +13,7 @@
 .capa .botao-principal:hover { background: #fff; }
 .capa-grade { position: absolute; inset: -30px 0; z-index: -2; opacity: .52; background-image: linear-gradient(#254639 1px, transparent 1px), linear-gradient(90deg, #254639 1px, transparent 1px); background-size: 82px 82px; mask-image: linear-gradient(90deg, transparent 22%, #000 80%); }
 .capa-orbita { position: absolute; z-index: -1; width: min(55vw, 800px); aspect-ratio: 1; right: -4vw; bottom: -21%; rotate: -24deg; }
-.radar-marca { position: absolute; inset: 50% auto auto 50%; width: clamp(86px, 11vw, 148px); aspect-ratio: 1; display: grid; place-items: center; padding: clamp(10px, 1.4vw, 18px); box-sizing: border-box; border-radius: 50%; border: 2px solid #e6bf75; background: #f9faf7; transform: translate(-50%, -50%) rotate(24deg); }
+.radar-marca { position: absolute; inset: 50% auto auto 50%; width: clamp(70px, 7.5vw, 106px); aspect-ratio: 1; display: grid; place-items: center; padding: clamp(7px, 0.85vw, 12px); box-sizing: border-box; border-radius: 50%; border: 2px solid #e6bf75; background: #f9faf7; transform: translate(-50%, -50%) rotate(24deg); }
 .radar-marca img { display: block; width: 100%; height: auto; }
 .capitulo-mapa { padding-block: clamp(55px, 8vw, 112px); background: #e9efe8; }
 .capitulo-mapa h2#titulo-capitulo-mapa { font-size: clamp(2.2rem, 4.7vw, 5rem); line-height: 1.03; letter-spacing: -.07em; margin: 0; }
@@ -73,10 +73,64 @@
 .radar-geografia {
   position: absolute;
   inset: 50% auto auto 50%;
-  width: calc(6 * clamp(198px, 25.3vw, 340px));
+  width: min(220px, 25vw, 26svh);
   max-width: none;
   height: auto;
-  transform: translate(-50%, -83.333333%) rotate(24deg);
-  transform-origin: 50% 83.333333%;
+  overflow: visible;
+  fill: none;
+  transform: translate(-50%, -50%) rotate(24deg);
   pointer-events: none;
 }
+
+.radar-brasil { stroke: #a6c7b5; stroke-width: .48; opacity: .22; }
+.radar-estado { fill: #a6c7b512; stroke: #a6c7b5; stroke-width: 1.25; opacity: .78; }
+
+.radar-varredura {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: clamp(360px, 78vw, 1320px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0deg 305deg, #55bc9810 322deg, #8bdfac66 359deg, #b4ffdca6 360deg);
+  mask-image: radial-gradient(circle closest-side, #000 0%, #000 43%, #0007 78%, transparent 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .radar-varredura { animation: radar-360 7s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radar-varredura { display: none; }
+}
+@keyframes radar-360 { to { rotate: 360deg; } }
+
+.radar-varredura { width: max(200vw, 170svh); }
+/* Desloca até uma quadrícula e meia, com margem para o eco mais a leste. */
+.capa-orbita {
+  --largura-geografia: min(220px, 25vw, 26svh);
+  --deslocamento-radar: clamp(0px, calc(40.5vw - 1.34 * var(--largura-geografia) - 12px), 123px);
+  right: calc(13% - var(--deslocamento-radar));
+}
+.radar-geografia { width: var(--largura-geografia); }
+@media (max-width: 620px) {
+  .capa-orbita {
+    --largura-geografia: clamp(145px, 49vw, 198px);
+    --deslocamento-radar: clamp(0px, calc(73vw - 1.34 * var(--largura-geografia) - 12px), 69px);
+    right: calc(29% - var(--deslocamento-radar));
+  }
+}
+.eco-ponto { fill: #fffde2; opacity: 0; }
+.eco-halo { fill: none; stroke: #b8ffd6; stroke-width: 1.5; opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .eco-ponto, .eco-halo { animation: radar-eco 7s linear var(--eco-atraso) infinite; }
+  .eco-ponto { filter: drop-shadow(0 0 5px #a4ffc8); }
+  .eco-halo { filter: drop-shadow(0 0 5px #8bffb7); }
+}
+
+@keyframes radar-eco {
+  0%, 12%, 100% { opacity: 0; }
+  1%, 3% { opacity: 1; }
+}
+
+.eco-capelo { stroke: none; }
