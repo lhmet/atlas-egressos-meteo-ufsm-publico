@@ -249,27 +249,29 @@ function iniciarMapa({ globo, mapas, destinos }) {
     ctx.globalAlpha = 1;
   }
 
+  const capelo = new Path2D("M-5 -1L0 -3.5L5 -1L0 1.5Z M-3 1L0 2.5L3 1V3L0 4L-3 3Z M4 -.2H4.9V3.4H4Z");
+
   function desenharPontos({ origem, pontos }) {
     for (const [id, x, y] of pontos) {
       const d = destinos[id];
       const cor = d.brasil ? cores.brasil : cores.exterior;
       const realce = nivel(id);
-      const raio = 2.6 + Math.sqrt(d.pessoas) * 0.9;
-      ctx.beginPath();
-      ctx.arc(x, y, raio + (realce ? 4 : 0), 0, 2 * Math.PI);
-      ctx.setLineDash(d.estimativa ? [2, 2] : []);
-      ctx.lineWidth = realce ? 2.2 : 1.35;
-      ctx.strokeStyle = cor;
-      ctx.fillStyle = cores.fundo;
-      ctx.fill();
-      ctx.stroke();
-      ctx.setLineDash([]);
-      if (realce) {
+      const raio = 4 + Math.sqrt(d.pessoas) * 0.95;
+      if (realce || d.estimativa) {
         ctx.beginPath();
-        ctx.arc(x, y, 2.7, 0, 2 * Math.PI);
-        ctx.fillStyle = cor;
-        ctx.fill();
+        ctx.arc(x, y, raio + (realce ? 3 : 1.5), 0, 2 * Math.PI);
+        ctx.setLineDash(d.estimativa ? [2, 2] : []);
+        ctx.lineWidth = realce ? 1.6 : 0.8;
+        ctx.strokeStyle = cor;
+        ctx.stroke();
+        ctx.setLineDash([]);
       }
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(raio / 5, raio / 5);
+      ctx.fillStyle = cor;
+      ctx.fill(capelo);
+      ctx.restore();
     }
     if (origem) {
       const [x, y] = origem;
