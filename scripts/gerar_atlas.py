@@ -239,6 +239,21 @@ def arco_geografico(origem, destino):
         yield math.degrees(lon), math.degrees(lat)
 
 
+def capelo(pdf, x, y, raio, cor):
+    caminho = pdf.beginPath()
+    escala = raio / 5
+    for forma in (
+        ((-5, -1), (0, -3.5), (5, -1), (0, 1.5)),
+        ((-3, 1), (0, 2.5), (3, 1), (3, 3), (0, 4), (-3, 3)),
+        ((4, -0.2), (4.9, -0.2), (4.9, 3.4), (4, 3.4)),
+    ):
+        for i, (dx, dy) in enumerate(forma):
+            (caminho.lineTo if i else caminho.moveTo)(x + dx * escala, ALTURA - y - dy * escala)
+        caminho.close()
+    pdf.setFillColor(HexColor(cor))
+    pdf.drawPath(caminho, fill=1, stroke=0)
+
+
 def pontos_e_rotas(pdf, destinos, projetar, origem, origem_globo=None):
     visiveis = [(d, projetar(*d['coord'])) for d in destinos]
     visiveis = [(d, ponto) for d, ponto in visiveis if ponto[2]]
@@ -263,9 +278,13 @@ def pontos_e_rotas(pdf, destinos, projetar, origem, origem_globo=None):
         pdf.restoreState()
     for d, (x, y, _) in visiveis:
         cor = VERDE if no_brasil(d) else LILAS
-        circulo(pdf, x, y, 2.8 + 0.85 * math.sqrt(d['pessoas']), cor, PAINEL)
+        raio = 4 + 0.95 * math.sqrt(d['pessoas'])
         if d.get('precisao'):
-            circulo(pdf, x, y, 1.5, cor, cor)
+            pdf.saveState()
+            pdf.setDash(1.3, 1.3)
+            circulo(pdf, x, y, raio + 1.5, cor, largura=0.65)
+            pdf.restoreState()
+        capelo(pdf, x, y, raio, cor)
     if origem[2]:
         circulo(pdf, *origem[:2], 5, OURO, OURO)
     return visiveis
@@ -353,12 +372,15 @@ def globo(pdf, meta, resumo, destinos, mundo, centro=CENTRO_GLOBO, abertura=True
     for lx, cor, legenda in [(60, VERDE, 'VÍNCULOS NO BRASIL'),
                             (295, LILAS, 'VÍNCULOS NO EXTERIOR'),
                             (555, OURO, 'ORIGEM · UFSM / CAMOBI')]:
-        circulo(pdf, lx + 3, 869, 3, cor, cor)
+        if cor == OURO:
+            circulo(pdf, lx + 3, 869, 3, cor, cor)
+        else:
+            capelo(pdf, lx + 3, 869, 5, cor)
         texto(pdf, legenda, lx + 15, 873, 10, SUAVE, 'Mono')
     paragrafo(pdf, 'Rotas conceituais. Os destinos indicam vínculos profissionais ou acadêmicos.',
               895, 853, 485, 12)
     if resumo.get('localizacoes_estimadas'):
-        texto(pdf, 'PONTO COM NÚCLEO · CENTRO DO ESTADO OU PAÍS', 60, 894, 10, SUAVE, 'Mono')
+        texto(pdf, 'CONTORNO TRACEJADO · CENTRO DO ESTADO OU PAÍS', 60, 894, 10, SUAVE, 'Mono')
     rodape(pdf, meta)
 
 
@@ -417,7 +439,7 @@ def regional(pdf, meta, destinos, estados, municipios, sul=False):
         subtitulo = 'Ampliação do Sul e Sudeste. Os identificadores ligam os pontos ao índice de destinos.'
     else:
         secao, titulo = '01 / CARTOGRAFIA DA REDE', 'Um país de conexões.'
-        subtitulo = 'Os círculos agregam pessoas por cidade. As curvas individuais representam vínculos com a origem.'
+        subtitulo = 'Os capelos agregam pessoas por cidade. As curvas individuais representam vínculos com a origem.'
     regiao = 'sul' if sul else 'brasil'
     selecionados = destinos_regionais(destinos, regiao)
     projetar = partial(projecao_regional, limites=LIMITES_REGIONAIS[regiao])
@@ -499,7 +521,7 @@ def metodologia(pdf, meta, resumo, registros, destinos):
          'Local do vínculo profissional ou acadêmico mais recente identificado no levantamento. '
          'A localização é uma referência do vínculo.'),
         ('Como ler as rotas',
-         'As curvas representam vínculos entre o campus Camobi e os destinos. Os círculos agregam '
+         'As curvas representam vínculos entre o campus Camobi e os destinos. Os capelos agregam '
          'pessoas por destino. Cada pessoa entra uma vez no total geral, inclusive quando tem dois vínculos. Os vínculos em Santa Maria integram o núcleo de origem.'),
         ('Hierarquia de evidências',
          'Páginas institucionais, atos e produção científica recente orientam a verificação. '
