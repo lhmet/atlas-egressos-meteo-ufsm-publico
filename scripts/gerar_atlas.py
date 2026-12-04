@@ -34,6 +34,10 @@ VERDE, LILAS, OURO = '#50e1d1', '#b69dff', '#e6bd7d'
 LIMITE_ESTADUAL = '#385b6b'
 METADADOS = ROOT / 'referencia' / 'Egressos_Meteorologia_UFSM.json'
 URL_CURSO = 'https://www.ufsm.br/cursos/graduacao/santa-maria/meteorologia'
+BANDEIRAS = {
+    'Alemanha': 'de', 'Canadá': 'ca', 'China': 'cn', 'França': 'fr',
+    'Irlanda': 'ie', 'Itália': 'it', 'Tchéquia': 'cz',
+}
 MARCAS = ROOT / 'referencia' / 'marcas' / 'meteorologia_ufsm.png'
 MAPA = 'Mapa_Egressos_Meteorologia_UFSM'
 ATLAS = 'Atlas_Egressos_Meteorologia_UFSM'
@@ -362,8 +366,14 @@ def globo(pdf, meta, resumo, destinos, mundo, centro=CENTRO_GLOBO, abertura=True
         cor = VERDE if no_brasil(d) else LILAS
         linha(pdf, px, py, 1166, pos_y - 4, cor, 0.45)
         rotulo = d['cidade'] or d['uf'] or d['pais']
-        paragrafo(pdf, escape(f"{rotulo} ({d['pessoas']})"), 1174, pos_y - 15,
-                  205, 13, TEXTO, 'Bold')
+        titulo = escape(f"{rotulo} ({d['pessoas']})")
+        codigo = BANDEIRAS.get(d['pais'])
+        if codigo:
+            bandeira = ROOT / 'referencia' / 'bandeiras' / f'{codigo}.png'
+            with Image.open(bandeira) as imagem:
+                altura = 16 * imagem.height / imagem.width
+            titulo += f'&nbsp; <img src="{escape(str(bandeira), quote=True)}" width="16" height="{altura:.2f}" valign="middle"/>'
+        paragrafo(pdf, titulo, 1174, pos_y - 15, 205, 13, TEXTO, 'Bold')
         texto(pdf, d['pais'].upper(), 1174, pos_y + 15, 9, cor, 'Mono')
 
     if abertura:
