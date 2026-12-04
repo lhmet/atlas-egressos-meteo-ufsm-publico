@@ -33,6 +33,7 @@ LINHA, TEXTO, SUAVE = '#325064', '#eff7fa', '#9bb4c5'
 VERDE, LILAS, OURO = '#50e1d1', '#b69dff', '#e6bd7d'
 LIMITE_ESTADUAL = '#385b6b'
 METADADOS = ROOT / 'referencia' / 'Egressos_Meteorologia_UFSM.json'
+URL_CURSO = 'https://www.ufsm.br/cursos/graduacao/santa-maria/meteorologia'
 MARCAS = ROOT / 'referencia' / 'marcas' / 'meteorologia_ufsm.png'
 MAPA = 'Mapa_Egressos_Meteorologia_UFSM'
 ATLAS = 'Atlas_Egressos_Meteorologia_UFSM'
@@ -301,6 +302,8 @@ def marcas_origem(pdf, origem, raio):
     altura = largura * 487 / 709
     pdf.drawImage(str(MARCAS), centro - largura / 2, ALTURA - y - altura / 2,
                   width=largura, height=altura, mask='auto')
+    pdf.linkURL(URL_CURSO, (centro - raio, ALTURA - y - raio,
+                            centro + raio, ALTURA - y + raio), relative=0)
     pdf.setFont('Mono', 8)
     pdf.setFillColor(HexColor(OURO))
     pdf.drawCentredString(centro, ALTURA - y - raio - 13, 'ORIGEM · CAMPUS CAMOBI')
