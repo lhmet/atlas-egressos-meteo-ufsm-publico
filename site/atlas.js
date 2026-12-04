@@ -250,6 +250,29 @@ function iniciarMapa({ globo, mapas, destinos }) {
 
   const capelo = new Path2D("M-5 -1L0 -3.5L5 -1L0 1.5Z M-3 1L0 2.5L3 1V3L0 4L-3 3Z M4 -.2H4.9V3.4H4Z");
 
+  const bandeiras = Object.fromEntries(Object.entries({
+    Alemanha: "de", Canadá: "ca", China: "cn", França: "fr",
+    Irlanda: "ie", Itália: "it", Tchéquia: "cz",
+  }).map(([pais, codigo]) => {
+    const imagem = new Image();
+    imagem.addEventListener("load", agendarDesenho);
+    imagem.src = `assets/bandeiras/${codigo}.png`;
+    return [pais, imagem];
+  }));
+
+  function acrescentarBandeira(elemento, pais) {
+    const bandeira = bandeiras[pais];
+    if (!bandeira) return;
+    const miniatura = bandeira.cloneNode();
+    miniatura.alt = "";
+    miniatura.className = "bandeira-destino";
+    elemento.append(" ", miniatura);
+  }
+
+  for (const item of itens) {
+    acrescentarBandeira(item.querySelector("strong"), destinos[item.dataset.id].pais);
+  }
+
   function desenharPontos({ origem, pontos }) {
     for (const [id, x, y] of pontos) {
       const d = destinos[id];
@@ -337,9 +360,11 @@ function iniciarMapa({ globo, mapas, destinos }) {
       const linhas = pontos.filter(([id, x, y]) => {
         const d = destinos[id];
         const texto = `${d.nome.split(" / ")[0]} (${d.pessoas})`;
-        return (lado < 0 ? x < centroX : x >= centroX) && ctx.measureText(texto).width <= maximo
+        return (lado < 0 ? x < centroX : x >= centroX) && ctx.measureText(texto).width + (bandeiras[d.pais] ? 19 : 0) <= maximo
           && (!origem || Math.hypot(x - origem[0], y - origem[1]) > 12);
-      }).slice(0, 4).sort((a, b) => a[2] - b[2]);
+      }).sort(([a], [b]) => Number(b === selecionado) - Number(a === selecionado)
+        || Number(!destinos[b].brasil) - Number(!destinos[a].brasil))
+        .slice(0, 4).sort((a, b) => a[2] - b[2]);
       let anterior = 30;
       const baseRotulos = caixaMarca?.lado === lado ? caixaMarca.y - 14 : altura - 28;
       for (const [i, [id, x, y]] of linhas.entries()) {
@@ -357,9 +382,46 @@ function iniciarMapa({ globo, mapas, destinos }) {
         ctx.globalAlpha = 1;
         ctx.fillStyle = d.brasil ? cores.brasil : cores.exterior;
         ctx.textAlign = lado < 0 ? "right" : "left";
-        ctx.fillText(`${d.nome.split(" / ")[0]} (${d.pessoas})`, textoX, linhaY);
+        const nome = `${d.nome.split(" / ")[0]} (${d.pessoas})`;
+        ctx.fillText(nome, textoX, linhaY);
+        const bandeira = bandeiras[d.pais];
+        if (bandeira?.naturalWidth) {
+          const largura = 14;
+          const altura = largura * bandeira.naturalHeight / bandeira.naturalWidth;
+          const xBandeira = textoX + lado * (ctx.measureText(nome).width + 5)
+            - (lado < 0 ? largura : 0);
+          ctx.drawImage(bandeira, xBandeira, linhaY - altura / 2, largura, altura);
+        }
       }
     }
+  }
+
+  function desenharBandeiraSelecionada(pontos) {
+    const ponto = pontos.find(([id]) => id === selecionado);
+    if (!ponto || !noQuadro(ponto.slice(1))) return;
+    const [id, x, y] = ponto;
+    const destino = destinos[id];
+    const imagem = bandeiras[destino.pais];
+    if (!imagem?.naturalWidth) return;
+
+    const [esquerda, topo, direita, base] = quadroVisivel;
+    const larguraBandeira = 18;
+    const alturaBandeira = larguraBandeira * imagem.naturalHeight / imagem.naturalWidth;
+    ctx.save();
+    ctx.font = "600 13px Epilogue, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    const larguraNome = ctx.measureText(destino.nome).width;
+    const largura = larguraNome + larguraBandeira + 24;
+    const esquerdaRotulo = limitar(x + 12, esquerda + 4, direita - largura - 4);
+    const meio = limitar(y - 18, topo + 14, base - 14);
+    ctx.fillStyle = cores.fundo;
+    ctx.fillRect(esquerdaRotulo, meio - 11, largura, 22);
+    ctx.fillStyle = cores.exterior;
+    ctx.fillText(destino.nome, esquerdaRotulo + 8, meio);
+    ctx.drawImage(imagem, esquerdaRotulo + larguraNome + 14, meio - alturaBandeira / 2,
+                  larguraBandeira, alturaBandeira);
+    ctx.restore();
   }
 
   function desenhar() {
@@ -393,6 +455,7 @@ function iniciarMapa({ globo, mapas, destinos }) {
     if (cena.circulo) desenharRotulos(cena, caixaMarca);
     desenharPontos(cena);
     desenharMarca(cena.origem, caixaMarca);
+    desenharBandeiraSelecionada(cena.pontos);
   }
 
   function agendarDesenho() {
@@ -407,6 +470,7 @@ function iniciarMapa({ globo, mapas, destinos }) {
     if (selecionado) {
       const d = destinos[selecionado];
       foco.children[0].textContent = d.nome;
+      acrescentarBandeira(foco.children[0], d.pais);
       const legenda = d.pessoas === 1 ? "1 pessoa" : d.pessoas + " pessoas";
       foco.children[1].textContent = d.pais + " / " + legenda + (d.estimativa ? " / posição estimada" : "");
     } else if (noQuadro(cena?.origem)) {

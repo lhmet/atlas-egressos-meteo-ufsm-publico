@@ -56,9 +56,15 @@ def construir_mapa(estados, municipios, destinos, origem, regiao):
     }
 
 
+def nome_exibido(destino):
+    if destino.get('precisao') == 'estado':
+        return destino['uf']
+    return nome_local(destino)
+
+
 def linha_indice(destino, maior):
     indice = escape(destino['indice'], quote=True)
-    nome = escape(nome_local(destino))
+    nome = escape(nome_exibido(destino))
     pais = escape(destino['pais'])
     pessoas = destino['pessoas']
     contagem = '1 pessoa' if pessoas == 1 else f'{pessoas} pessoas'
@@ -118,7 +124,7 @@ def construir_site(saida, edicao):
     }
     agregados = {
         d['indice']: {
-            'nome': nome_local(d), 'pais': d['pais'], 'pessoas': d['pessoas'],
+            'nome': nome_exibido(d), 'pais': d['pais'], 'pessoas': d['pessoas'],
             'coord': d['coord'], 'brasil': no_brasil(d), 'estimativa': bool(d.get('precisao')),
         }
         for d in destinos
@@ -127,6 +133,7 @@ def construir_site(saida, edicao):
     fonte_site = ROOT / 'site'
     saida.mkdir(parents=True, exist_ok=True)
     shutil.copytree(fonte_site / 'assets', saida / 'assets', dirs_exist_ok=True)
+    shutil.copytree(ROOT / 'referencia/bandeiras', saida / 'assets/bandeiras', dirs_exist_ok=True)
     for nome in ('base.css', 'tokens.css', 'atlas.css', 'atlas.js', 'abertura.css',
                  'scrollcraft.css', 'scrollcraft.js'):
         shutil.copyfile(fonte_site / nome, saida / nome)

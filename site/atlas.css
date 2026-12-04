@@ -368,3 +368,5 @@ details a { white-space: nowrap; }
 }
 .mapa-janela .selo-mapa[hidden] { display: none; }
 .mapa-janela .selo-mapa img { height: auto; animation: none; }
+
+.bandeira-destino { display: inline-block; width: 16px; height: auto; vertical-align: middle; margin-inline-start: .2rem; }
