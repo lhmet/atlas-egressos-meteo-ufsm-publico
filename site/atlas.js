@@ -62,7 +62,6 @@ function iniciarMapa({ globo, mapas, destinos }) {
   );
   const seloMapa = document.querySelector(".radar-marca").cloneNode(true);
   seloMapa.classList.add("selo-mapa");
-  seloMapa.setAttribute("aria-hidden", "true");
   seloMapa.hidden = true;
   canvas.parentElement.append(seloMapa);
 

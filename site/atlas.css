@@ -364,7 +364,7 @@ details a { white-space: nowrap; }
 .mapa-janela { position: relative; }
 .mapa-janela .selo-mapa {
   transform: translate(-50%, -50%);
-  pointer-events: none;
+  pointer-events: auto;
 }
 .mapa-janela .selo-mapa[hidden] { display: none; }
 .mapa-janela .selo-mapa img { height: auto; animation: none; }

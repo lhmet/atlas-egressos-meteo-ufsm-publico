@@ -134,3 +134,7 @@
 }
 
 .eco-capelo { stroke: none; }
+
+.capa-conteudo, .abertura-texto { pointer-events: none; }
+.capa .edicao, .capa h1, .capa .introducao, .capa .botao { pointer-events: auto; }
+.capa h1, .capa .edicao { width: fit-content; }
